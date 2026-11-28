@@ -87,6 +87,7 @@ main{padding-bottom:104px}
 .pbar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
 .cards{display:flex;flex-direction:column;gap:10px;margin-top:8px}
 .it{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.it.off{opacity:.6;background:var(--bg)}.it.off input,.it.off button.g:not(.tog){pointer-events:none}.tog{margin-left:auto;padding:2px 8px;font-size:.72rem;border-radius:6px}
 .it.done{background:var(--okbg);border-color:var(--okline)}
 .it header{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
 .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
@@ -166,7 +167,7 @@ main{padding-bottom:104px}
     </div>
     <div class="cstat"><span>สถานะการนับ:</span><b class="ok"><span id="sdone">0</span> เสร็จแล้ว</b><span>/ ทั้งหมด <b id="stot">0</b></span><b class="warn">ค้าง <span id="spend">0</span></b></div>
     <input id="q" type="search" placeholder="ค้นหารหัสสินค้า หรือ ชื่อสินค้า…" aria-label="ค้นหา" autocomplete="off">
-    <div class="seg" id="sfilt" role="group" aria-label="สถานะ"><button type="button" data-s="" aria-pressed="true">ทั้งหมด</button><button type="button" data-s="pend" aria-pressed="false">ยังไม่ครบ</button><button type="button" data-s="done" aria-pressed="false">นับแล้ว</button></div>
+    <div class="seg" id="sfilt" role="group" aria-label="สถานะ"><button type="button" data-s="" aria-pressed="true">ทั้งหมด</button><button type="button" data-s="pend" aria-pressed="false">ยังไม่ครบ</button><button type="button" data-s="done" aria-pressed="false">นับแล้ว</button><button type="button" data-s="off" aria-pressed="false">ปิดใช้งาน</button></div>
     <div class="chips" id="chips"></div>
     <div class="pbar"><i id="pfill"></i></div>
     <p class="help" id="prog" style="margin:0"></p>
@@ -390,7 +391,7 @@ function calc(it,date){
   var uWd=it.wd, uWe=it.we>0?it.we:it.wd;
   return{filled:filled,total:total,avail:avail,pend:P(c.p),oWd:filled?ordFor(it,avail,uWd):0,oWe:filled?ordFor(it,avail,uWe):0};
 }
-function vis(){var q=st.q.toLowerCase();return items.filter(function(it){return it.active!==false&&it.type===st.type&&(!st.grp||it.group===st.grp)&&(!st.stat||(st.stat==="done")===calc(it).filled)&&(!q||(it.name+" "+it.code).toLowerCase().indexOf(q)>-1)})}
+function vis(){var q=st.q.toLowerCase();return items.filter(function(it){var off=it.active===false;return it.type===st.type&&(!st.grp||it.group===st.grp)&&(st.stat==="off"?off:(!st.stat||(!off&&(st.stat==="done")===calc(it).filled)))&&(!q||(it.name+" "+it.code).toLowerCase().indexOf(q)>-1)})}
 
 function dayDiff(a,b){return Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/864e5)}
 function addDays(d,n){var x=new Date(d+"T00:00:00");x.setDate(x.getDate()+n);return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate())}
@@ -414,10 +415,13 @@ function pFld(it,c){var h=fld(it,c,"p","สั่งแล้ว",null,"p");if(!
 function cardHtml(it){
   var c=ent(dateEl.value,it.id),r=calc(it),hw=it.w>0,pd=prevFilled(it,dateEl.value);
   var tags='<span class="tg">'+"เต็มและเศษ"+'</span>'+'<span class="tg">'+esc(shortG(it.group))+'</span>';
-  return'<article class="it'+(r.filled?" done":"")+'" data-id="'+esc(it.id)+'"><header><div class="meta"><span class="cd">'+esc(it.code)+'</span>'+tags+'</div><span class="dn"'+(r.filled?"":" hidden")+'>นับแล้ว</span></header>'+
+  var off=it.active===false,adm=ROLE==="rm"||ROLE==="admin";
+  var html='<article class="it'+(r.filled&&!off?" done":"")+(off?" off":"")+'" data-id="'+esc(it.id)+'"><header><div class="meta"><span class="cd">'+esc(it.code)+'</span>'+tags+'</div><span class="dn"'+(r.filled&&!off?"":" hidden")+'>นับแล้ว</span>'+(off?'<span class="tg bad">ปิดใช้งาน</span>':"")+(adm?'<button type="button" class="g tog" data-act="tog">'+(off?"เปิดใช้งาน":"ปิดใช้งาน")+'</button>':"")+'</header>'+
    '<h3>'+esc(it.name)+'<span class="un"> · '+esc(it.unit)+(it.rnd?" · "+esc(it.rnd):"")+'</span></h3><div class="flds">'+
    fld(it,c,"s","สโตร์")+fld(it,c,"f","หน้าร้าน (เต็ม)")+(hw?fld(it,c,"g","เศษ (ก.)","text")+fld(it,c,"h","ชั่ง (ก.)"):fld(it,c,"g","เศษหน้าร้าน ("+(it.unit||"หน่วย")+")","text"))+
-   '</div>'+(hw?tareFld(it):"")+'<footer><div class="acts"><button type="button" class="g" data-act="yday"'+(pd?"":" disabled")+'>ใช้ยอดเมื่อวาน</button><button type="button" class="g z" data-act="zero">หมด (0)</button>'+pFld(it,c)+'</div><div class="sm" data-c="sm"></div></footer></article>'
+   '</div>'+(hw?tareFld(it):"")+'<footer><div class="acts"><button type="button" class="g" data-act="yday"'+(pd?"":" disabled")+'>ใช้ยอดเมื่อวาน</button><button type="button" class="g z" data-act="zero">หมด (0)</button>'+pFld(it,c)+'</div><div class="sm" data-c="sm"></div></footer></article>';
+  if(off)html=html.replace(/<input /g,"<input disabled ").replace(/data-act="(yday|zero)"/g,'data-act="$1" disabled');
+  return html
 }
 function updRow(it){
   var el=document.querySelector('#rows [data-id="'+it.id+'"]');if(!el)return;
@@ -463,6 +467,8 @@ $("#rows").addEventListener("keydown",function(e){
 });
 $("#rows").addEventListener("click",function(e){
   var b=e.target.closest("[data-act]");if(!b)return;var card=b.closest("[data-id]"),it=getIt(card.dataset.id),date=dateEl.value;
+  if(b.dataset.act==="tog"){if(ROLE!=="rm"&&ROLE!=="admin")return;it.active=it.active===false;sv(K_I,items);renderCount();return}
+  if(it.active===false)return;
   counts[date]=counts[date]||{};var c=counts[date][it.id]=counts[date][it.id]||{};
   if(b.dataset.act==="yday"){var pd=prevFilled(it,date);if(!pd)return;var p=ent(pd,it.id);["s","f","g","h"].forEach(function(k){if(p[k]!==undefined&&p[k]!=="")c[k]=p[k]})}
   else{["s","f","g"].concat(it.w>0?["h"]:[]).forEach(function(k){c[k]="0"})}
