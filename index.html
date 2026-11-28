@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- deploy-test 2026-11-29 -->
 <title>นับสต็อกและสั่งของ</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -456,6 +455,8 @@ $("#rows").addEventListener("input",function(e){
   counts[date]=counts[date]||{};counts[date][id]=counts[date][id]||{};counts[date][id][t.dataset.k]=t.value;sv(K_C,counts);
   updRow(getIt(id));prog();
 });
+function selAll(e){var t=e.target;if(t.tagName!=="INPUT"||t.readOnly||t.type==="checkbox")return;setTimeout(function(){try{t.select();t.setSelectionRange(0,String(t.value).length)}catch(x){}},0)}
+$("#rows").addEventListener("focusin",selAll);$("#orows").addEventListener("focusin",selAll);
 $("#rows").addEventListener("keydown",function(e){
   if(e.key!=="Enter"||!e.target.dataset.k)return;e.preventDefault();
   var l=[].slice.call(document.querySelectorAll('#rows input[data-k="'+e.target.dataset.k+'"]:not(:disabled)'));var i=l.indexOf(e.target);if(l[i+1])l[i+1].focus();
