@@ -393,6 +393,7 @@ var d0=new Date();dateEl.value=d0.getFullYear()+"-"+pad(d0.getMonth()+1)+"-"+pad
 function P(v){if(v===undefined||v==="")return 0;var s=0;String(v).replace(/[^0-9.+]/g,"").split("+").forEach(function(x){var n=parseFloat(x);if(!isNaN(n))s+=n});return s}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function r2(x){return Math.round(x*100)/100}
+function r3(x){return Math.round(x*1000)/1000}
 function ent(date,id){return(counts[date]&&counts[date][id])||{}}
 function isWk(){var g=new Date(dateEl.value+"T00:00:00").getDay();return g===5||g===6||g===0}
 function prevDate(date){var ks=Object.keys(counts).filter(function(k){return k<date&&Object.keys(counts[k]).some(function(i){var c=counts[k][i];return["s","f","g","h"].some(function(f){return c[f]!==undefined&&c[f]!==""})})}).sort();return ks.length?ks[ks.length-1]:null}
@@ -446,8 +447,8 @@ function updRow(it){
   var r=calc(it),date=dateEl.value,pd=prevFilled(it,date),p=[];
   el.classList.toggle("done",r.filled);el.querySelector(".dn").hidden=!r.filled;
   var we=isWk()&&it.list==="D",u=(we&&it.we>0)?it.we:it.wd;
-  if(pd){var pr=calc(it,pd);p.push('<span>'+(dayDiff(pd,date)===1?"เมื่อวาน":"ครั้งก่อน "+pd.slice(5))+' รวม '+r2(pr.total)+'</span>')}
-  p.push('<span>วันนี้ รวม <b>'+(r.filled?r2(r.total):"–")+'</b>'+(r.pend>0?' (+สั่งแล้ว '+r2(r.pend)+')':"")+'</span>');
+  if(pd){var pr=calc(it,pd);p.push('<span>'+(dayDiff(pd,date)===1?"เมื่อวาน":"ครั้งก่อน "+pd.slice(5))+' รวม '+r3(pr.total)+'</span>')}
+  p.push('<span>วันนี้ รวม <b>'+(r.filled?r3(r.total):"–")+'</b>'+(r.pend>0?' (+สั่งแล้ว '+r2(r.pend)+')':"")+'</span>');
   if(pd&&r.filled){var df=r.total-calc(it,pd).total;if(df>0&&!r.pend)p.push('<span class="flag">เพิ่ม +'+r2(df)+' ตรวจซ้ำ</span>');else if(df<=0)p.push('<span>ใช้ไป '+r2(-df)+'</span>')}
   if(u)p.push('<span>ยอดใช้ '+r2(u)+(it.list==="W"?" /สัปดาห์":" /วัน "+(isWk()?"ศ–อา":"จ–พฤ"))+'</span>');
   var us=useSeries(it).filter(function(x){return x.d===date})[0];
