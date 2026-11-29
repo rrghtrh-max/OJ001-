@@ -113,6 +113,7 @@ main{padding-bottom:104px}
 .sm b{color:var(--ink)}
 .empty{text-align:center;color:var(--mute);padding:28px 0}
 .tw{overflow-x:auto;margin-top:8px;border:1px solid var(--line);border-radius:10px}
+tr.grp td{background:var(--okbg);font-weight:700;font-size:.8rem}
 table.plan{border-collapse:collapse;width:100%;font-size:.85rem}
 table.plan th,table.plan td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 table.plan th{position:sticky;top:0;background:var(--card);font-size:.75rem}
@@ -189,7 +190,7 @@ table.plan td.n0{color:var(--mute)}table.plan td.sum{font-weight:700;background:
     <h2 id="oh">ใบสั่งของ</h2>
     <p class="help">กรอกยอดสั่งในช่อง “ยอดสั่ง” ของแต่ละรายการ (พิมพ์บวกได้ เช่น 12+6) ช่อง “แนะนำ” เป็นยอดที่ระบบคำนวณให้ดูประกอบ ยอดที่กรอกจะไปขึ้นในใบสั่งด้านล่างพร้อมรหัสและชื่อสินค้า และถูกใช้เป็นช่อง Qty ในแท็บส่งเข้าระบบด้วย</p>
     <div class="bar">
-      <div><label for="ot">ชนิด</label><select id="ot"><option value="">ทั้งหมด</option><option value="fresh">ของสด</option><option value="dry">ของแห้ง</option></select></div>
+      <div><label>ชนิด</label><div class="seg" id="otseg" role="group" aria-label="ชนิดสินค้า"><button type="button" data-ot="" aria-pressed="true">ทั้งหมด</button><button type="button" data-ot="fresh" aria-pressed="false">ของสด</button><button type="button" data-ot="dry" aria-pressed="false">ของแห้ง</button></div></div>
       <div><label for="oq">ค้นหา</label><input id="oq" placeholder="ชื่อหรือรหัส"></div>
       <label style="margin:0 0 6px"><input type="checkbox" id="ohide" checked> แสดงเฉพาะที่ควรสั่งหรือกรอกแล้ว</label>
       <button type="button" class="g" id="ofill">เติมยอดแนะนำ</button>
@@ -529,8 +530,11 @@ function orderRows(){
 }
 function renderOrder(){
   $("#oh").textContent="ใบสั่งของ วันที่ "+dateEl.value;
-  var rows=orderRows(),o=OD[dateEl.value]||{},h="";
+  document.querySelectorAll("#otseg button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.ot===(st.ot||""))});
+  var rows=orderRows(),o=OD[dateEl.value]||{},h="",lastT="";
+  rows=rows.filter(function(i){return i.type==="fresh"}).concat(rows.filter(function(i){return i.type!=="fresh"}));
   rows.forEach(function(it){
+    if(!st.ot&&it.type!==lastT){lastT=it.type;h+='<tr class="grp"><td colspan="7">'+(it.type==="dry"?"ของแห้ง":"ของสด")+'</td></tr>'}
     var r=calc(it),s=sugg(it),t=o[it.id],u=useOf(it);
     h+='<tr data-id="'+it.id+'"><td>'+esc(it.code)+'</td><td>'+esc(it.name)+'<small>'+esc(it.unit)+(it.rnd?" · "+esc(it.rnd):"")+'</small></td>'+
       '<td>'+(u?r2(u):"–")+'</td><td>'+(r.filled?r2(r.total):"–")+'</td><td>'+(r.pend?r2(r.pend):"–")+'</td>'+
@@ -543,7 +547,8 @@ function renderOrder(){
 function renderOList(){
   var h="";OL=[];
   items.forEach(function(it){if(!live(it)||(st.ot&&it.type!==st.ot))return;var v=odVal(it);if(v!==null&&v>0)OL.push({it:it,v:v})});
-  OL.forEach(function(x){h+='<tr><td>'+esc(x.it.code)+'</td><td>'+esc(x.it.name)+'</td><td><b>'+x.v+'</b></td><td>'+esc(x.it.unit)+'</td></tr>'});
+  OL=OL.filter(function(x){return x.it.type==="fresh"}).concat(OL.filter(function(x){return x.it.type!=="fresh"}));
+  var lt="";OL.forEach(function(x){if(!st.ot&&x.it.type!==lt){lt=x.it.type;var cn=OL.filter(function(y){return y.it.type===lt}).length;h+='<tr class="grp"><td colspan="4">'+(lt==="dry"?"ของแห้ง":"ของสด")+' · '+cn+' รายการ</td></tr>'}h+='<tr><td>'+esc(x.it.code)+'</td><td>'+esc(x.it.name)+'</td><td><b>'+x.v+'</b></td><td>'+esc(x.it.unit)+'</td></tr>'});
   $("#olist").innerHTML=h||'<tr><td colspan="4" class="mut">ยังไม่มียอดสั่ง กรอกในตารางด้านบน หรือกด “เติมยอดแนะนำ”</td></tr>';
   $("#onote").textContent="วันที่ "+dateEl.value+" · มียอดสั่ง "+OL.length+" รายการ"+(st.ot?(st.ot==="dry"?" (ของแห้ง)":" (ของสด)"):"");
 }
@@ -555,7 +560,7 @@ $("#orows").addEventListener("keydown",function(e){
   if(e.key!=="Enter"||!e.target.classList.contains("q"))return;e.preventDefault();
   var l=[].slice.call($("#orows").querySelectorAll("input.q")),i=l.indexOf(e.target);if(l[i+1])l[i+1].focus();
 });
-$("#ot").addEventListener("change",function(e){st.ot=e.target.value;renderOrder()});
+$("#otseg").addEventListener("click",function(e){var b=e.target.closest("[data-ot]");if(!b)return;st.ot=b.dataset.ot;renderOrder()});
 $("#oq").addEventListener("input",renderOrder);
 $("#ohide").addEventListener("change",renderOrder);
 $("#ofill").addEventListener("click",function(){
