@@ -191,7 +191,7 @@ main{padding-bottom:104px}
   </div>
   <div class="card" id="bkcard">
     <h2>นำเข้าไฟล์สั่งของ และบันทึกว่าสั่งแล้ว</h2>
-    <p class="help">1) เลือกไฟล์สั่งของ (.xlsx ที่มีคอลัมน์ RM Code และ Qty) ระบบจะใส่ตัวเลขลงช่อง “ยอดสั่ง” ของวันที่ที่เลือกอยู่ &nbsp;2) ใส่วันที่ของเข้า แล้วกด “บันทึกว่าสั่งแล้ว” ระบบจะนำยอดสั่งไปบวกเป็น “สั่งแล้ว” ในทุกวันตั้งแต่วันนี้จนถึงก่อนวันของเข้า เพื่อให้คำนวณยอดสั่งวันถัดไปได้ถูกต้อง กดบันทึกซ้ำได้ ระบบไม่บวกซ้ำ</p>
+    <p class="help">1) ใส่ “ของเข้าวันที่” ก่อน 2) เลือกไฟล์สั่งของ (.xlsx ที่มีคอลัมน์ RM Code และ Qty) ระบบจะใส่ตัวเลขลงช่อง “ยอดสั่ง” ของวันที่ที่เลือกอยู่ และบันทึกเป็น “สั่งแล้ว” ให้ทันที (ถ้าพิมพ์ยอดสั่งเองเพิ่ม ก็กด “บันทึกว่าสั่งแล้ว”) ระบบจะนำยอดสั่งไปบวกเป็น “สั่งแล้ว” ในทุกวันตั้งแต่วันนี้จนถึงก่อนวันของเข้า เพื่อให้คำนวณยอดสั่งวันถัดไปได้ถูกต้อง กดบันทึกซ้ำได้ ระบบไม่บวกซ้ำ</p>
     <div class="bar">
       <div><label for="bf">ไฟล์สั่งของ (.xlsx)</label><input type="file" id="bf" accept=".xlsx"></div>
       <div><label for="barr">ของเข้าวันที่</label><input type="date" id="barr"></div>
@@ -645,19 +645,24 @@ $("#bf").addEventListener("change",function(e){
       o[it.id]=String(q4(q));n++
     }
     odSave();renderOrder();
-    bm("นำเข้าแล้ว "+n+" รายการจาก "+tot+" แถวที่มียอด"+(miss?" · ไม่พบในรายการสินค้า "+miss+" แถว (ข้าม)":"")+" · ตรวจในตาราง “ยอดสั่ง” แล้วกด “บันทึกว่าสั่งแล้ว”");
+    var bk=bookNow();
+    bm("นำเข้าแล้ว "+n+" รายการจาก "+tot+" แถวที่มียอด"+(miss?" · ไม่พบในรายการสินค้า "+miss+" แถว (ข้าม)":"")+(bk?" · บันทึกเป็น “สั่งแล้ว” อัตโนมัติ "+bk.n+" รายการ (ของเข้า "+bk.arr+") ถ้าไม่ถูกต้อง กด “ยกเลิกการบันทึกของวันนี้”":" · ยังไม่ได้บันทึกเป็น “สั่งแล้ว” ตรวจวันที่ของเข้า"));
   }catch(err){bm("อ่านไฟล์ไม่ได้ ตรวจว่าเป็น .xlsx")}finally{e.target.value=""}};
   fr.readAsArrayBuffer(f);
 });
-$("#bgo").addEventListener("click",function(){
+function bookNow(){
   var od=dateEl.value,arr=$("#barr").value;
-  if(!arr||arr<=od){bm("ใส่วันที่ของเข้าให้เป็นวันหลังวันที่สั่ง ("+od+")");return}
+  if(!arr||arr<=od){bm("ใส่วันที่ของเข้าให้เป็นวันหลังวันที่สั่ง ("+od+")");return null}
   var qm={},n=0;
   items.forEach(function(it){if(it.active===false)return;var v=odVal(it);if(v!==null&&v>0){qm[it.id]=v;n++}});
-  if(!n){bm("ยังไม่มียอดสั่งของวันที่ "+od);return}
+  if(!n){bm("ยังไม่มียอดสั่งของวันที่ "+od);return null}
   var re=bkUndo(od);
   BK[od]={arr:arr,q:qm};bkSave();bkApply(od,arr,qm,1);
-  renderOrder();bm((re?"บันทึกใหม่แทนครั้งก่อน · ":"")+"บันทึกแล้ว "+n+" รายการ บวกเป็น “สั่งแล้ว” ตั้งแต่ "+od+" ถึง "+addDays(arr,-1)+" ของเข้า "+arr);
+  renderOrder();renderCount();
+  return{n:n,re:re,od:od,arr:arr}
+}
+$("#bgo").addEventListener("click",function(){
+  var b=bookNow();if(b)bm((b.re?"บันทึกใหม่แทนครั้งก่อน · ":"")+"บันทึกแล้ว "+b.n+" รายการ บวกเป็น “สั่งแล้ว” ตั้งแต่ "+b.od+" ถึง "+addDays(b.arr,-1)+" ของเข้า "+b.arr)
 });
 $("#bundo").addEventListener("click",function(){
   var od=dateEl.value;if(!BK[od]){bm("วันที่ "+od+" ยังไม่เคยบันทึกว่าสั่งแล้ว");return}
