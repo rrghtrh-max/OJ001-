@@ -538,7 +538,7 @@ function renderOrder(){
 }
 function renderOList(){
   var h="";OL=[];
-  items.forEach(function(it){if(it.active===false||(st.ot&&it.type!==st.ot))return;var v=odVal(it);if(v!==null&&v>0)OL.push({it:it,v:v})});
+  items.forEach(function(it){if(!live(it)||(st.ot&&it.type!==st.ot))return;var v=odVal(it);if(v!==null&&v>0)OL.push({it:it,v:v})});
   OL.forEach(function(x){h+='<tr><td>'+esc(x.it.code)+'</td><td>'+esc(x.it.name)+'</td><td><b>'+x.v+'</b></td><td>'+esc(x.it.unit)+'</td></tr>'});
   $("#olist").innerHTML=h||'<tr><td colspan="4" class="mut">ยังไม่มียอดสั่ง กรอกในตารางด้านบน หรือกด “เติมยอดแนะนำ”</td></tr>';
   $("#onote").textContent="วันที่ "+dateEl.value+" · มียอดสั่ง "+OL.length+" รายการ"+(st.ot?(st.ot==="dry"?" (ของแห้ง)":" (ของสด)"):"");
@@ -693,7 +693,7 @@ function bookQ(qm){
 }
 function bookNow(){
   var od=dateEl.value,arr=$("#barr").value,other=bkSum(od,arr),qm={};
-  items.forEach(function(it){if(it.active===false)return;var v=odVal(it);if(v===null)return;v=r2(v-(other[it.id]||0));if(v>0)qm[it.id]=v});
+  items.forEach(function(it){if(!live(it))return;var v=odVal(it);if(v===null)return;v=r2(v-(other[it.id]||0));if(v>0)qm[it.id]=v});
   return bookQ(qm)
 }
 $("#bgo").addEventListener("click",function(){
@@ -747,8 +747,9 @@ var ORDS={"fresh":[["106-01-087-C","สำเร็จรูป Coconut Sauce (1
 var upAoa=null,upOrd=null,upOrdName="Goods Request Items",upNames={},xv={},OV=lg("stk2_ovr")||{};
 function q4(x){return Math.round(x*10000)/10000}
 function findItem(code){return items.filter(function(i){return i.code===code})[0]}
-function qtyFor(code){var it=findItem(code);if(!it)return null;if(it.active===false)return 0;var r=calc(it);return r.filled?q4(r.total):""}
-function ordQty(it,pk){if(it.active===false)return 0;if(odAny()){var tv=odVal(it);return tv===null?0:tv}var r=calc(it);if(!r.filled)return null;var u=(isWk()&&it.we>0)?it.we:it.wd;return ordFor({pack:pk||it.pack||1},r.avail,u)}
+function live(it){return it.active!==false||calc(it).filled||odVal(it)!==null}
+function qtyFor(code){var it=findItem(code);if(!it)return null;var r=calc(it);if(it.active===false&&!r.filled)return 0;return r.filled?q4(r.total):""}
+function ordQty(it,pk){if(!live(it))return 0;if(odAny()){var tv=odVal(it);return tv===null?0:tv}var r=calc(it);if(!r.filled)return null;var u=(isWk()&&it.we>0)?it.we:it.wd;return ordFor({pack:pk||it.pack||1},r.avail,u)}
 function xm(t){$("#xmsg").textContent=t}
 function om(t){$("#omsg").textContent=t}
 function ovGet(kind){var k=dateEl.value+"|"+kind;return OV[k]=OV[k]||{}}
@@ -874,7 +875,7 @@ $("#oclr").addEventListener("click",function(){clrX("ord")});
 function useRows(){
   var t=$("#utype").value,win=+$("#uwin").value,q=$("#uq").value.toLowerCase(),end=dateEl.value,cut=addDays(end,-win),out=[];
   items.forEach(function(it){
-    if(it.active===false||it.type!==t||(q&&(it.name+" "+it.code).toLowerCase().indexOf(q)<0))return;
+    if(!live(it)||it.type!==t||(q&&(it.name+" "+it.code).toLowerCase().indexOf(q)<0))return;
     var s=useSeries(it).filter(function(x){return x.d>cut&&x.d<=end});if(!s.length)return;
     var f=it.list==="W"?7:1,sWd=it.wd||0,sWe=it.we>0?it.we:sWd;
     var all=avg(s.map(function(x){return x.rate}))*f,wd=avg(s.filter(function(x){return!x.wk}).map(function(x){return x.rate})),we=avg(s.filter(function(x){return x.wk}).map(function(x){return x.rate}));
