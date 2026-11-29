@@ -478,8 +478,12 @@ $("#rows").addEventListener("input",function(e){
   counts[date]=counts[date]||{};counts[date][id]=counts[date][id]||{};counts[date][id][t.dataset.k]=t.value;sv(K_C,counts);
   updRow(getIt(id));prog();
 });
-function selAll(e){var t=e.target;if(t.tagName!=="INPUT"||t.readOnly||t.type==="checkbox")return;setTimeout(function(){try{t.select();t.setSelectionRange(0,String(t.value).length)}catch(x){}},0)}
-$("#rows").addEventListener("focusin",selAll);$("#orows").addEventListener("focusin",selAll);
+var NUMK=["s","f","g","h","p","pack","wd","we","w","tare"];
+function isNumIn(t){return t.tagName==="INPUT"&&!t.readOnly&&!t.disabled&&(t.type==="number"||t.classList.contains("q")||t.inputMode==="decimal"||t.inputMode==="numeric"||t.dataset.t==="tare"||NUMK.indexOf(t.dataset.k)>-1)&&t.type!=="checkbox"}
+function selAll(e){var t=e.target;if(!isNumIn(t))return;
+  var go=function(){if(document.activeElement!==t)return;try{if(t.type==="number"){t.select()}else{t.select();t.setSelectionRange(0,String(t.value).length)}}catch(x){}};
+  setTimeout(go,0);setTimeout(go,80)}
+document.addEventListener("focusin",selAll);
 $("#rows").addEventListener("keydown",function(e){
   if(e.key!=="Enter"||!e.target.dataset.k)return;e.preventDefault();
   var l=[].slice.call(document.querySelectorAll('#rows input[data-k="'+e.target.dataset.k+'"]:not(:disabled)'));var i=l.indexOf(e.target);if(l[i+1])l[i+1].focus();
