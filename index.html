@@ -405,7 +405,7 @@ function calc(it,date){
   date=date||dateEl.value;var c=ent(date,it.id);
   var filled=["s","f","g","h"].some(function(k){return c[k]!==undefined&&c[k]!==""});
   var front=P(c.f);
-  if(it.w>0){front+=P(c.g)/it.w;if(P(c.h)>0)front+=(P(c.h)-(it.tare||0))/it.w}else front+=P(c.g)
+  if(it.w>0){var gh=P(c.g)+P(c.h);if(gh>0)front+=Math.max(0,gh-(it.tare||0))/it.w}else front+=P(c.g)
   var total=P(c.s)+front, avail=total+P(c.p);
   var uWd=it.wd, uWe=it.we>0?it.we:it.wd;
   return{filled:filled,total:total,avail:avail,pend:P(c.p),oWd:filled?ordFor(it,avail,uWd):0,oWe:filled?ordFor(it,avail,uWe):0};
