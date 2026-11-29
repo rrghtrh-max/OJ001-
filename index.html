@@ -251,7 +251,7 @@ table.plan td.n0{color:var(--mute)}table.plan td.sum{font-weight:700;background:
       <label style="margin:0 0 6px"><input type="checkbox" id="odf"> แสดงเฉพาะแถวที่ต่าง</label>
     </div>
     <p class="help" id="omsg"></p>
-    <div class="scroll"><table class="ct"><thead><tr><th>รหัส</th><th>รายการ</th><th>หน่วย</th><th>Pack Key</th><th>ระบบแนะนำ</th><th>Qty (สั่งจริง)</th><th>ต่าง</th></tr></thead><tbody id="qrows"></tbody></table></div>
+    <div class="scroll"><table class="ct"><thead><tr><th>รหัส</th><th>รายการ</th><th>หน่วย</th><th>Pack Key</th><th>มีอยู่ (นับ)</th><th>จะเข้า (สั่งแล้ว)</th><th>ระบบแนะนำ</th><th>Qty (สั่งจริง)</th><th>ต่าง</th></tr></thead><tbody id="qrows"></tbody></table></div>
     <textarea id="otext2" readonly hidden aria-label="ข้อความที่คัดลอก"></textarea>
   </div>
 </section>
@@ -778,7 +778,7 @@ function mk(kind){
     var code=String(aoa[i][cc]).trim();if(!code)continue;
     var it=findItem(code),pk=pc>=0?parseFloat(aoa[i][pc]):0,auto=null;
     if(it)auto=S0?qtyFor(code):ordQty(it,pk>0?pk:0);
-    rows.push({r:i,code:code,name:dc>=0?aoa[i][dc]:"",unit:uc>=0?aoa[i][uc]:"",pack:pc>=0?aoa[i][pc]:"",auto:auto,orig:aoa[i][qc],ov:ov[code],base:(up&&bc>=0&&aoa[i][bc]!==""&&aoa[i][bc]!=null&&!isNaN(+aoa[i][bc]))?+aoa[i][bc]:null});
+    var cc2=it?calc(it):null;rows.push({have:(cc2&&cc2.filled)?r2(cc2.total):null,inc:(cc2&&cc2.pend)?r2(cc2.pend):null,r:i,code:code,name:dc>=0?aoa[i][dc]:"",unit:uc>=0?aoa[i][uc]:"",pack:pc>=0?aoa[i][pc]:"",auto:auto,orig:aoa[i][qc],ov:ov[code],base:(up&&bc>=0&&aoa[i][bc]!==""&&aoa[i][bc]!=null&&!isNaN(+aoa[i][bc]))?+aoa[i][bc]:null});
   }
   return{aoa:aoa,qc:qc,rows:rows,up:!!up};
 }
@@ -792,12 +792,12 @@ function renderX(kind){
   m.rows.forEach(function(x,i){
     var v=cur(x),d=dinfo(x);if(v!==""&&v!==0)ok++;if(x.base!==null)hb=true;if(d.c)nd++;
     if(hide&&(v===""||v===0))return;if(only&&!d.c)return;
-    h+='<tr data-i="'+i+'"><td>'+esc(x.code)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.unit)+'</td>'+(S0?"":'<td>'+esc(x.pack)+'</td>')+
+    h+='<tr data-i="'+i+'"><td>'+esc(x.code)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.unit)+'</td>'+(S0?"":'<td>'+esc(x.pack)+'</td><td>'+(x.have===null?"–":x.have)+'</td><td>'+(x.inc===null?"–":x.inc)+'</td>')+
       '<td class="mut">'+f2(x.base)+'</td>'+(S0?'<td class="mut">'+f2(x.orig)+'</td>':"")+
       '<td'+(x.ov!==undefined?' class="ovr"':"")+'><input class="q" inputmode="decimal" autocomplete="off" value="'+esc(v)+'" aria-label="Qty '+esc(x.code)+'"></td>'+
       '<td class="dc '+d.c+'">'+d.t+'</td></tr>';
   });
-  tb.innerHTML=h||'<tr><td colspan="8" class="mut">ไม่มีแถว</td></tr>';
+  tb.innerHTML=h||'<tr><td colspan="9" class="mut">ไม่มีแถว</td></tr>';
   var f=m.rows[0],l=m.rows[m.rows.length-1];
   msg((m.up?"ไฟล์ "+(upNames[kind]||"ที่เลือก"):"รายการตัวอย่าง")+" "+m.rows.length+" แถว ตั้งแต่ "+(f?f.code:"-")+" ถึง "+(l?l.code:"-")+" · มียอด "+ok+" แถว"+(hb?" · ต่างจากระบบ "+nd+" แถว":"")+" · วันที่ "+dateEl.value);
 }
