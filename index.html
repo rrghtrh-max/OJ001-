@@ -87,7 +87,7 @@ main{padding-bottom:104px}
 .pbar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
 .cards{display:flex;flex-direction:column;gap:10px;margin-top:8px}
 .it{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
-.it.off{opacity:.6;background:var(--bg)}.it.off input,.it.off button.g:not(.tog){pointer-events:none}.tog{margin-left:auto;padding:2px 8px;font-size:.72rem;border-radius:6px}
+.it.off{opacity:.6;background:var(--bg)}.it.off input,.it.off button.g:not(.tog){pointer-events:none}.tog{margin-left:auto;white-space:nowrap;padding:2px 8px;font-size:.72rem;border-radius:6px}
 .it.done{background:var(--okbg);border-color:var(--okline)}
 .it header{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
 .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
@@ -165,7 +165,7 @@ main{padding-bottom:104px}
       <div class="seg" role="group" aria-label="ชนิดรายการ" style="flex:1;min-width:230px"><button type="button" data-type="fresh" aria-pressed="true">ของสด · รายวัน</button><button type="button" data-type="dry" aria-pressed="false">ของแห้ง · รายสัปดาห์</button></div>
       <div class="dt"><label for="date">วันที่นับ</label><input type="date" id="date"></div>
     </div>
-    <div class="cstat"><span>สถานะการนับ:</span><b class="ok"><span id="sdone">0</span> เสร็จแล้ว</b><span>/ ทั้งหมด <b id="stot">0</b></span><b class="warn">ค้าง <span id="spend">0</span></b></div>
+    <div class="cstat"><span>สถานะการนับ:</span><b class="ok"><span id="sdone">0</span> เสร็จแล้ว</b><span>/ ทั้งหมด <b id="stot">0</b></span><b class="warn">ค้าง <span id="spend">0</span></b><span>·</span><span>สโตร์ <b id="ssd">0</b>/<span id="sst">0</span></span><span>หน้าร้าน <b id="sfd">0</b>/<span id="sft">0</span></span></div>
     <input id="q" type="search" placeholder="ค้นหารหัสสินค้า หรือ ชื่อสินค้า…" aria-label="ค้นหา" autocomplete="off">
     <div class="seg" id="sfilt" role="group" aria-label="สถานะ"><button type="button" data-s="" aria-pressed="true">ทั้งหมด</button><button type="button" data-s="pend" aria-pressed="false">ยังไม่ครบ</button><button type="button" data-s="done" aria-pressed="false">นับแล้ว</button><button type="button" data-s="off" aria-pressed="false">ปิดใช้งาน</button></div>
     <div class="chips" id="chips"></div>
@@ -438,6 +438,8 @@ function updRow(it){
 }
 function prog(){
   var all=items.filter(function(it){return it.active!==false&&it.type===st.type}),n=all.filter(function(it){return calc(it).filled}).length,N=all.length;
+  var d=dateEl.value,has=function(v){return v!==undefined&&v!==""},ns=all.filter(function(it){return has(ent(d,it.id).s)}).length,nf=all.filter(function(it){var c=ent(d,it.id);return has(c.f)||has(c.g)||has(c.h)}).length;
+  $("#ssd").textContent=ns;$("#sst").textContent=N;$("#sfd").textContent=nf;$("#sft").textContent=N;
   $("#sdone").textContent=n;$("#stot").textContent=N;$("#spend").textContent=N-n;$("#pfill").style.width=(N?Math.round(n/N*100):0)+"%";$("#prog").textContent=""
 }
 function renderCount(){
