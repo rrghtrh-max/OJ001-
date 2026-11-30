@@ -203,7 +203,7 @@ table.plan td.n0{color:var(--mute)}table.plan td.sum{font-weight:700;background:
   </div>
   <div class="card" id="bkcard">
     <h2>นำเข้าไฟล์สั่งของ และบันทึกว่าสั่งแล้ว</h2>
-    <p class="help">1) ใส่ “ของเข้าวันที่” ก่อน 2) เลือกไฟล์สั่งของ (.xlsx ที่มีคอลัมน์ RM Code และ Qty) ระบบจะใส่ตัวเลขลงช่อง “ยอดสั่ง” ของวันที่ที่เลือกอยู่ และบันทึกเป็น “สั่งแล้ว” ให้ทันที (ถ้าพิมพ์ยอดสั่งเองเพิ่ม ก็กด “บันทึกว่าสั่งแล้ว”) ระบบจะนำยอดสั่งไปบวกเป็น “สั่งแล้ว” ในทุกวันตั้งแต่วันนี้จนถึงก่อนวันของเข้า เพื่อให้คำนวณยอดสั่งวันถัดไปได้ถูกต้อง กดบันทึกซ้ำได้ ระบบไม่บวกซ้ำ</p>
+    <p class="help">1) เลือกวันที่สั่งด้านบนให้ตรงกับวันที่สั่งจริง และใส่ “ของเข้าวันที่” 2) เลือกไฟล์สั่งของ (.xlsx ที่มีคอลัมน์ RM Code และ Qty) ระบบใส่ “ยอดสั่ง” และบันทึกเป็น “สั่งแล้ว” ให้ทันที ตามปกติสั่งหลังนับสต็อก ยอดนี้จึงขึ้นเป็น “รอเข้า” ที่การ์ดนับสต็อกตั้งแต่ วันถัดจากวันสั่ง จนถึงก่อนวันของเข้า และขึ้นเป็น “เข้าวันนี้” ในวันของเข้า วันที่สั่งเองไม่เปลี่ยน</p>
     <div class="bar">
       <div><label for="bf">ไฟล์สั่งของ (.xlsx)</label><input type="file" id="bf" accept=".xlsx"></div>
       <div><label for="barr">ของเข้าวันที่</label><input type="date" id="barr"></div>
@@ -431,11 +431,11 @@ function prevFilled(it,date){var ds=Object.keys(counts).filter(function(d){retur
 function fld(it,c,k,lab,mode,cls){return'<label class="f'+(cls?" "+cls:"")+'"><span>'+lab+'</span><input data-k="'+k+'" inputmode="'+(mode||"decimal")+'" autocomplete="off" enterkeyhint="next" value="'+esc(c[k]===undefined?"":c[k])+'" aria-label="'+lab+" "+esc(it.name)+'"></label>'}
 function tareFld(it){var ok=ROLE==="rm"||ROLE==="admin";return'<label class="tare'+(ok?"":" ro")+'"><span>หักกระปุก (ก.)'+(ok?"":" 🔒")+'</span><input data-t="tare" inputmode="decimal" autocomplete="off" value="'+(it.tare>0?esc(it.tare):"")+'" placeholder="0"'+(ok?"":" readonly tabindex=\"-1\"")+' aria-label="หักกระปุก '+esc(it.name)+'"></label>'}
 var BK={};
-function isBooked(id,date){return Object.keys(BK||{}).some(function(k){var b=BK[k];return odOf(k)<=date&&date<b.arr&&b.q[id]>0})}
+function isBooked(id,date){return Object.keys(BK||{}).some(function(k){var b=BK[k];return (b.v===2?odOf(k)<date:odOf(k)<=date)&&date<b.arr&&b.q[id]>0})}
 function arrQty(id,date){var t=0;Object.keys(BK||{}).forEach(function(k){var b=BK[k];if(b.arr===date&&b.q[id]>0)t+=b.q[id]});return r2(t)}
-function arrFld(it){var a=arrQty(it.id,dateEl.value);return'<label class="f arr"><span>ยอดเข้า</span><input readonly tabindex="-1" value="'+(a>0?a:"")+'" placeholder="–" aria-label="ยอดเข้า '+esc(it.name)+'"></label>'}
-function pFld(it,c){var h=fld(it,c,"p","สั่งแล้ว",null,"p");if(!isBooked(it.id,dateEl.value))return h;
- return h.replace('<span>สั่งแล้ว</span>','<span>สั่งแล้ว 🔒</span>').replace('<input ','<input readonly tabindex="-1" title="ล็อกแล้ว แก้ที่แท็บใบสั่งของ" ')}
+function arrFld(it){var a=arrQty(it.id,dateEl.value);return'<label class="f arr"><span>เข้าวันนี้</span><input readonly tabindex="-1" value="'+(a>0?a:"")+'" placeholder="–" aria-label="ยอดเข้า '+esc(it.name)+'"></label>'}
+function pFld(it,c){var h=fld(it,c,"p","รอเข้า",null,"p");if(!isBooked(it.id,dateEl.value))return h;
+ return h.replace('<span>รอเข้า</span>','<span>รอเข้า 🔒</span>').replace('<input ','<input readonly tabindex="-1" title="ล็อกแล้ว แก้ที่แท็บใบสั่งของ" ')}
 function cardHtml(it){
   var c=ent(dateEl.value,it.id),r=calc(it),hw=it.w>0,pd=prevFilled(it,dateEl.value);
   var tags='<span class="tg">'+"เต็มและเศษ"+'</span>'+'<span class="tg">'+esc(shortG(it.group))+'</span>';
@@ -453,7 +453,7 @@ function updRow(it){
   el.classList.toggle("done",r.filled);el.querySelector(".dn").hidden=!r.filled;
   var we=isWk()&&it.list==="D",u=(we&&it.we>0)?it.we:it.wd;
   if(pd){var pr=calc(it,pd);p.push('<span>'+(dayDiff(pd,date)===1?"เมื่อวาน":"ครั้งก่อน "+pd.slice(5))+' รวม '+r3(pr.total)+'</span>')}
-  p.push('<span>วันนี้ รวม <b>'+(r.filled?r3(r.total):"–")+'</b>'+(r.pend>0?' (+สั่งแล้ว '+r2(r.pend)+')':"")+'</span>');
+  p.push('<span>วันนี้ รวม <b>'+(r.filled?r3(r.total):"–")+'</b>'+(r.pend>0?' (+รอเข้า '+r2(r.pend)+')':"")+'</span>');
   if(pd&&r.filled){var df=r.total-calc(it,pd).total;if(df>0&&!r.pend)p.push('<span class="flag">เพิ่ม +'+r2(df)+' ตรวจซ้ำ</span>');else if(df<=0)p.push('<span>ใช้ไป '+r2(-df)+'</span>')}
   if(u)p.push('<span>ยอดใช้ '+r2(u)+(it.list==="W"?" /สัปดาห์":" /วัน "+(isWk()?"ศ–อา":"จ–พฤ"))+'</span>');
   var us=useSeries(it).filter(function(x){return x.d===date})[0];
@@ -664,15 +664,15 @@ $("#dgo").addEventListener("click",function(){
 BK=(S&&S.bk)||lg("stk2_book")||{};
 function bkSave(){S.bk=BK;sv(K_S,S)}
 function bm(t){$("#bmsg").textContent=t}
-function bkApply(od,arr,qm,sign){
-  for(var d=od;d<arr;d=addDays(d,1)){
+function bkApply(od,arr,qm,sign,v2){
+  for(var d=v2?addDays(od,1):od;d<arr;d=addDays(d,1)){
     counts[d]=counts[d]||{};
     Object.keys(qm).forEach(function(id){var c=counts[d][id]=counts[d][id]||{},v=r2(P(c.p)+sign*qm[id]);c.p=v>0?String(v):""})
   }
   sv(K_C,counts);
 }
 function odOf(k){return k.split("|")[0]}
-function bkUndo(k){var b=BK[k];if(!b)return false;bkApply(odOf(k),b.arr,b.q,-1);delete BK[k];bkSave();return true}
+function bkUndo(k){var b=BK[k];if(!b)return false;bkApply(odOf(k),b.arr,b.q,-1,b.v===2);delete BK[k];bkSave();return true}
 function bkSum(od,exceptArr){var m={};Object.keys(BK).forEach(function(k){var b=BK[k];if(odOf(k)!==od||b.arr===exceptArr)return;Object.keys(b.q).forEach(function(id){m[id]=r2((m[id]||0)+b.q[id])})});return m}
 function bkSetOD(od){var m=bkSum(od,null),o=OD[od]=OD[od]||{};Object.keys(m).forEach(function(id){o[id]=String(m[id])});odSave()}
 $("#bf").addEventListener("change",function(e){
@@ -702,7 +702,7 @@ function bookQ(qm){
   var n=Object.keys(qm).length;
   if(!n){bm("ยังไม่มียอดสั่งของวันที่ "+od);return null}
   var k=od+"|"+arr,re=bkUndo(k);
-  BK[k]={arr:arr,q:qm};bkSave();bkApply(od,arr,qm,1);bkSetOD(od);
+  BK[k]={arr:arr,q:qm,v:2};bkSave();bkApply(od,arr,qm,1,true);bkSetOD(od);
   renderOrder();renderCount();
   return{n:n,re:re,od:od,arr:arr}
 }
@@ -712,7 +712,7 @@ function bookNow(){
   return bookQ(qm)
 }
 $("#bgo").addEventListener("click",function(){
-  var b=bookNow();if(b)bm((b.re?"บันทึกใหม่แทนครั้งก่อน · ":"")+"บันทึกแล้ว "+b.n+" รายการ บวกเป็น “สั่งแล้ว” ตั้งแต่ "+b.od+" ถึง "+addDays(b.arr,-1)+" ของเข้า "+b.arr)
+  var b=bookNow();if(b)bm((b.re?"บันทึกใหม่แทนครั้งก่อน · ":"")+"บันทึกแล้ว "+b.n+" รายการ สั่งวันที่ "+b.od+" ของเข้า "+b.arr+(addDays(b.od,1)<b.arr?" · ขึ้น “รอเข้า” วันที่ "+addDays(b.od,1)+" ถึง "+addDays(b.arr,-1):" · ขึ้น “เข้าวันนี้” ในวันของเข้า"))
 });
 $("#bundo").addEventListener("click",function(){
   var od=dateEl.value,arr=$("#barr").value,k=od+"|"+arr;
