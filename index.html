@@ -117,6 +117,29 @@ main{padding-bottom:104px}
 .empty{text-align:center;color:var(--mute);padding:28px 0}
 .tw{overflow-x:auto;margin-top:8px;border:1px solid var(--line);border-radius:10px}
 tr.grp td{background:var(--okbg);font-weight:700;font-size:.8rem}
+.xc h2 small{font-weight:400;font-size:.7em;color:var(--mute)}
+.xbar{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.xbar label{display:flex;flex-direction:column;gap:2px;font-size:.75rem;color:var(--mute);min-width:0}
+.xbar .xf{flex:1 1 180px}.xbar .xf input{font-size:.8rem;padding:4px;width:100%}
+.xbar select{font-size:.85rem;padding:5px 6px}
+.xact{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start;margin-top:8px}
+.xact>button{padding:6px 12px;font-size:.85rem}
+.xmore{margin-left:auto}.xmore summary{cursor:pointer;font-size:.82rem;color:var(--mute);padding:4px 6px;list-style:none}
+.xmore summary::-webkit-details-marker{display:none}.xmore summary::after{content:" ▾"}
+.xmore>div{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.xmore button{padding:5px 10px;font-size:.8rem;text-align:left}.xmore label{font-size:.8rem}
+.xmsg{margin:6px 0;font-size:.78rem;color:var(--mute)}
+.xhelp summary{cursor:pointer;font-size:.78rem;color:var(--mute);margin-top:8px}
+table.xt{border-collapse:collapse;width:100%;font-size:.82rem}
+table.xt th{position:sticky;top:0;background:var(--card);font-size:.72rem;font-weight:600;color:var(--mute);text-align:right;padding:5px 6px;border-bottom:1px solid var(--line);z-index:1}
+table.xt th:first-child,table.xt td.nm{text-align:left}
+table.xt td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+table.xt td.nm{font-weight:500;line-height:1.25;min-width:120px;width:100%;white-space:normal;overflow-wrap:anywhere}
+table.xt td:not(.nm){white-space:nowrap}
+table.xt td.nm small{display:block;font-weight:400;font-size:.7rem;color:var(--mute)}
+table.xt td input.q{width:64px;text-align:right;font-size:.85rem;padding:4px 6px}
+table.xt td.ovr input.q{border-color:var(--accent)}
+table.xt td.dc.dif{color:var(--bad);font-weight:600}
 table.plan{border-collapse:collapse;width:100%;font-size:.85rem}
 table.plan th,table.plan td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 table.plan th{position:sticky;top:0;background:var(--card);font-size:.75rem}
@@ -222,40 +245,48 @@ table.plan td.n0{color:var(--mute)}table.plan td.sum{font-weight:700;background:
 </section>
 
 <section id="t-exp" hidden>
-  <div class="card">
-    <h2>1) ส่งยอดนับเข้าไฟล์ลงสต็อก (Stock Count)</h2>
-    <p class="help">เลือกไฟล์ที่โหลดจากระบบ (แนะนำ) ตารางด้านล่างจะเรียงแถวเหมือนไฟล์เป๊ะ ทุกแถว แถวที่ไม่มียอดจะเป็นช่องว่าง แก้ตัวเลขในช่อง Qty เองได้ จากนั้นกด “คัดลอกช่อง Qty” แล้วไปวางที่ช่อง Qty แถวแรกในไฟล์ (ใต้หัวคอลัมน์) ตัวเลขจะตรงกับรหัสทุกแถว ถ้าไฟล์ใน Excel มีการกรองหรือเรียงใหม่ ให้ปิดก่อนวาง ไฟล์ของแห้งก็เลือกไฟล์ของแห้งที่โหลดจากระบบได้เหมือนกัน ถ้าไม่เลือกไฟล์ ให้เลือกชนิดสินค้า (ของสด/ของแห้ง) ด้านบนแทน ถ้าไฟล์มียอดเดิมจากระบบ (TheoryStock) ตารางจะเทียบกับยอดนับจริงของคุณและขึ้นส่วนต่างให้ ติ๊ก “แสดงเฉพาะแถวที่ต่าง” เพื่อดูเฉพาะรายการที่ไม่ตรง (ต่างตั้งแต่ 0.01 ขึ้นไป) ปุ่ม “ลบไฟล์ที่เลือก” ใช้รีเซ็ตตัวเลขกลับเป็นรายการตัวอย่าง</p>
-    <div class="bar">
-      <div><label for="xtype">ชนิดสินค้า (กรณีไม่เลือกไฟล์)</label><select id="xtype"><option value="fresh">ของสด</option><option value="dry">ของแห้ง</option><option value="">ทั้งหมด</option></select></div>
-      <div><label for="xf">ไฟล์ตั้งต้นจากระบบสต็อก (.xlsx)</label><input type="file" id="xf" accept=".xlsx"></div>
-      <button type="button" class="g" id="xrm" disabled>ลบไฟล์ที่เลือก</button>
-      <button type="button" id="xcq">คัดลอกช่อง Qty</button>
-      <button type="button" class="g" id="xcp">คัดลอกรหัส + Qty</button>
-      <button type="button" class="g" id="xgo">ดาวน์โหลดไฟล์</button>
-      <button type="button" class="g" id="xclr">ล้างที่แก้เอง</button>
-      <label style="margin:0 0 6px"><input type="checkbox" id="xnz"> ซ่อนแถวที่ไม่มียอด</label>
-      <label style="margin:0 0 6px"><input type="checkbox" id="xdf"> แสดงเฉพาะแถวที่ต่าง</label>
+  <div class="card xc">
+    <h2>1) ส่งยอดนับเข้าไฟล์ลงสต็อก <small>Stock Count</small></h2>
+    <div class="xbar">
+      <label class="xf"><span>ไฟล์ตั้งต้น (.xlsx)</span><input type="file" id="xf" accept=".xlsx"></label>
+      <label class="xs"><span>ชนิด</span><select id="xtype"><option value="fresh">ของสด</option><option value="dry">ของแห้ง</option><option value="">ทั้งหมด</option></select></label>
     </div>
-    <p class="help" id="xmsg"></p>
-    <div class="scroll"><table class="ct"><thead><tr><th>รหัส</th><th>รายการ</th><th>หน่วย</th><th>ระบบ (TheoryStock)</th><th>Qty เดิมในไฟล์</th><th>Qty (นับจริง)</th><th>ต่าง</th></tr></thead><tbody id="xrows"></tbody></table></div>
+    <div class="xact">
+      <button type="button" id="xgo">ดาวน์โหลดไฟล์</button>
+      <button type="button" class="g" id="xcq">คัดลอก Qty</button>
+      <details class="xmore"><summary>เพิ่มเติม</summary><div>
+        <button type="button" class="g" id="xcp">คัดลอกรหัส + Qty</button>
+        <button type="button" class="g" id="xclr">ล้างที่แก้เอง</button>
+        <button type="button" class="g" id="xrm" disabled>ลบไฟล์ที่เลือก</button>
+        <label><input type="checkbox" id="xnz"> ซ่อนแถวที่ไม่มียอด</label>
+        <label><input type="checkbox" id="xdf"> เฉพาะแถวที่ต่าง</label>
+      </div></details>
+    </div>
+    <p class="xmsg" id="xmsg"></p>
+    <div class="scroll"><table class="xt"><thead><tr><th>สินค้า</th><th>ระบบ</th><th>เดิมในไฟล์</th><th>Qty</th><th>ต่าง</th></tr></thead><tbody id="xrows"></tbody></table></div>
+    <details class="xhelp"><summary>วิธีใช้</summary><p class="help">เลือกไฟล์ที่โหลดจากระบบ (แนะนำ) ตารางด้านล่างจะเรียงแถวเหมือนไฟล์เป๊ะ ทุกแถว แถวที่ไม่มียอดจะเป็นช่องว่าง แก้ตัวเลขในช่อง Qty เองได้ จากนั้นกด “คัดลอกช่อง Qty” แล้วไปวางที่ช่อง Qty แถวแรกในไฟล์ (ใต้หัวคอลัมน์) ตัวเลขจะตรงกับรหัสทุกแถว ถ้าไฟล์ใน Excel มีการกรองหรือเรียงใหม่ ให้ปิดก่อนวาง ไฟล์ของแห้งก็เลือกไฟล์ของแห้งที่โหลดจากระบบได้เหมือนกัน ถ้าไม่เลือกไฟล์ ให้เลือกชนิดสินค้า (ของสด/ของแห้ง) ด้านบนแทน ถ้าไฟล์มียอดเดิมจากระบบ (TheoryStock) ตารางจะเทียบกับยอดนับจริงของคุณและขึ้นส่วนต่างให้ ติ๊ก “แสดงเฉพาะแถวที่ต่าง” เพื่อดูเฉพาะรายการที่ไม่ตรง (ต่างตั้งแต่ 0.01 ขึ้นไป) ปุ่ม “ลบไฟล์ที่เลือก” ใช้รีเซ็ตตัวเลขกลับเป็นรายการตัวอย่าง</p></details>
     <textarea id="xtext" readonly hidden aria-label="ข้อความที่คัดลอก"></textarea>
   </div>
-  <div class="card">
-    <h2>2) ส่งยอดสั่งเข้าไฟล์สั่งของ (Goods Request)</h2>
-    <p class="help">เลือกไฟล์สั่งของที่โหลดจากระบบ (ของสดหรือของแห้งก็ได้) ระบบใส่ยอดสั่งที่คุณกรอกไว้ในแท็บใบสั่งของ (ถ้ายังไม่ได้กรอกเลย จะใช้ยอดแนะนำที่ปัดตาม Pack Key ของไฟล์) แก้ตัวเลขเองได้ แล้วคัดลอกช่อง Qty ไปวางได้เหมือนข้างบน ถ้าไม่เลือกไฟล์ ระบบใช้รายการจากไฟล์ตัวอย่างตามชนิดที่เลือก หน่วยในไฟล์อาจต่างจากหน่วยที่นับ ตรวจรายการที่ยอดดูผิดปกติก่อนส่ง</p>
-    <div class="bar">
-      <div><label for="otype">ชนิดสินค้า (กรณีไม่เลือกไฟล์)</label><select id="otype"><option value="">ของสดและของแห้ง</option><option value="fresh">ของสด</option><option value="dry">ของแห้ง</option></select></div>
-      <div><label for="of">ไฟล์สั่งของจากระบบ (.xlsx)</label><input type="file" id="of" accept=".xlsx"></div>
-      <button type="button" class="g" id="orm" disabled>ลบไฟล์ที่เลือก</button>
-      <button type="button" id="ocq">คัดลอกช่อง Qty</button>
-      <button type="button" class="g" id="ocp">คัดลอกรหัส + Qty</button>
-      <button type="button" class="g" id="ogo">ดาวน์โหลดไฟล์</button>
-      <button type="button" class="g" id="oclr">ล้างที่แก้เอง</button>
-      <label style="margin:0 0 6px"><input type="checkbox" id="onz"> ซ่อนแถวที่ไม่มียอด</label>
-      <label style="margin:0 0 6px"><input type="checkbox" id="olim" checked> เฉพาะสินค้าที่มีในไฟล์ stock_count (250 รายการ)</label>
+  <div class="card xc">
+    <h2>2) ส่งยอดสั่งเข้าไฟล์สั่งของ <small>Goods Request</small></h2>
+    <div class="xbar">
+      <label class="xf"><span>ไฟล์สั่งของ (.xlsx)</span><input type="file" id="of" accept=".xlsx"></label>
+      <label class="xs"><span>ชนิด</span><select id="otype"><option value="">ของสดและของแห้ง</option><option value="fresh">ของสด</option><option value="dry">ของแห้ง</option></select></label>
     </div>
-    <p class="help" id="omsg"></p>
-    <div class="scroll"><table class="ct"><thead><tr><th>รหัส</th><th>รายการ</th><th>หน่วย</th><th>Pack Key</th><th>มีอยู่ (นับ)</th><th>จะเข้า (สั่งแล้ว)</th><th>Qty (สั่งจริง)</th></tr></thead><tbody id="qrows"></tbody></table></div>
+    <div class="xact">
+      <button type="button" id="ogo">ดาวน์โหลดไฟล์</button>
+      <button type="button" class="g" id="ocq">คัดลอก Qty</button>
+      <details class="xmore"><summary>เพิ่มเติม</summary><div>
+        <button type="button" class="g" id="ocp">คัดลอกรหัส + Qty</button>
+        <button type="button" class="g" id="oclr">ล้างที่แก้เอง</button>
+        <button type="button" class="g" id="orm" disabled>ลบไฟล์ที่เลือก</button>
+        <label><input type="checkbox" id="onz"> ซ่อนแถวที่ไม่มียอด</label>
+        <label><input type="checkbox" id="olim" checked> เฉพาะสินค้าในไฟล์ stock_count (250 รายการ)</label>
+      </div></details>
+    </div>
+    <p class="xmsg" id="omsg"></p>
+    <div class="scroll"><table class="xt"><thead><tr><th>สินค้า</th><th>มีอยู่</th><th>จะเข้า</th><th>Qty</th></tr></thead><tbody id="qrows"></tbody></table></div>
+    <details class="xhelp"><summary>วิธีใช้</summary><p class="help">เลือกไฟล์สั่งของที่โหลดจากระบบ (ของสดหรือของแห้งก็ได้) ระบบใส่ยอดสั่งที่คุณกรอกไว้ในแท็บใบสั่งของ (ถ้ายังไม่ได้กรอกเลย จะใช้ยอดแนะนำที่ปัดตาม Pack Key ของไฟล์) แก้ตัวเลขเองได้ แล้วคัดลอกช่อง Qty ไปวางได้เหมือนข้างบน ถ้าไม่เลือกไฟล์ ระบบใช้รายการจากไฟล์ตัวอย่างตามชนิดที่เลือก หน่วยในไฟล์อาจต่างจากหน่วยที่นับ ตรวจรายการที่ยอดดูผิดปกติก่อนส่ง</p></details>
     <textarea id="otext2" readonly hidden aria-label="ข้อความที่คัดลอก"></textarea>
   </div>
 </section>
@@ -811,12 +842,12 @@ function renderX(kind){
   m.rows.forEach(function(x,i){
     var v=cur(x),d=dinfo(x);if(v!==""&&v!==0)ok++;if(x.base!==null)hb=true;if(d.c)nd++;
     if(hide&&(v===""||v===0))return;if(only&&!d.c)return;
-    h+='<tr data-i="'+i+'"><td>'+esc(x.code)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.unit)+'</td>'+(S0?"":'<td>'+esc(x.pack)+'</td><td>'+(x.have===null?"–":x.have)+'</td><td>'+(x.inc===null?"–":x.inc)+'</td>')+
-      (S0?'<td class="mut">'+f2(x.base)+'</td><td class="mut">'+f2(x.orig)+'</td>':"")+
+    var nm='<td class="nm">'+esc(x.name)+'<small>'+esc(x.code)+' · '+esc(x.unit)+(!S0&&x.pack?' · pack '+esc(x.pack):"")+'</small></td>';
+    h+='<tr data-i="'+i+'">'+nm+(S0?'<td class="mut">'+f2(x.base)+'</td><td class="mut">'+f2(x.orig)+'</td>':'<td>'+(x.have===null?"–":x.have)+'</td><td>'+(x.inc===null?"–":x.inc)+'</td>')+
       '<td'+(x.ov!==undefined?' class="ovr"':"")+'><input class="q" inputmode="decimal" autocomplete="off" value="'+esc(v)+'" aria-label="Qty '+esc(x.code)+'"></td>'+
       (S0?'<td class="dc '+d.c+'">'+d.t+'</td>':"")+'</tr>';
   });
-  tb.innerHTML=h||'<tr><td colspan="'+(S0?9:7)+'" class="mut">ไม่มีแถว</td></tr>';
+  tb.innerHTML=h||'<tr><td colspan="'+(S0?5:4)+'" class="mut">ไม่มีแถว</td></tr>';
   var f=m.rows[0],l=m.rows[m.rows.length-1];
   msg((m.up?"ไฟล์ "+(upNames[kind]||"ที่เลือก"):"รายการตัวอย่าง")+" "+m.rows.length+" แถว ตั้งแต่ "+(f?f.code:"-")+" ถึง "+(l?l.code:"-")+" · มียอด "+ok+" แถว"+(S0&&hb?" · ต่างจากระบบ "+nd+" แถว":"")+" · วันที่ "+dateEl.value);
 }
