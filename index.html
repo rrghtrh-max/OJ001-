@@ -139,6 +139,7 @@ table.xt td.nm{font-weight:500;line-height:1.25;min-width:120px;width:100%;white
 table.xt td:not(.nm){white-space:nowrap}
 table.xt td.nm small{display:block;font-weight:400;font-size:.7rem;color:var(--mute)}
 table.xt td input.q{width:64px;text-align:right;font-size:.85rem;padding:4px 6px}
+table.xt td.tot{font-weight:700}
 table.xt td.ovr input.q{border-color:var(--accent)}
 table.xt td.dc.dif{color:var(--bad);font-weight:600}
 table.plan{border-collapse:collapse;width:100%;font-size:.85rem}
@@ -286,7 +287,7 @@ table.plan td.n0{color:var(--mute)}table.plan td.sum{font-weight:700;background:
       </div></details>
     </div>
     <p class="xmsg" id="omsg"></p>
-    <div class="scroll"><table class="xt"><thead><tr><th>สินค้า</th><th>มีอยู่</th><th>จะเข้า</th><th>Qty</th></tr></thead><tbody id="qrows"></tbody></table></div>
+    <div class="scroll"><table class="xt"><thead><tr><th>สินค้า</th><th>มีอยู่</th><th>จะเข้า</th><th>รวมมี</th><th>Qty</th></tr></thead><tbody id="qrows"></tbody></table></div>
     <details class="xhelp"><summary>วิธีใช้</summary><p class="help">เลือกไฟล์สั่งของที่โหลดจากระบบ (ของสดหรือของแห้งก็ได้) ระบบใส่ยอดสั่งที่คุณกรอกไว้ในแท็บใบสั่งของ (ถ้ายังไม่ได้กรอกเลย จะใช้ยอดแนะนำที่ปัดตาม Pack Key ของไฟล์) แก้ตัวเลขเองได้ แล้วคัดลอกช่อง Qty ไปวางได้เหมือนข้างบน ถ้าไม่เลือกไฟล์ ระบบใช้รายการจากไฟล์ตัวอย่างตามชนิดที่เลือก หน่วยในไฟล์อาจต่างจากหน่วยที่นับ ตรวจรายการที่ยอดดูผิดปกติก่อนส่ง</p></details>
     <textarea id="otext2" readonly hidden aria-label="ข้อความที่คัดลอก"></textarea>
   </div>
@@ -844,11 +845,11 @@ function renderX(kind){
     var v=cur(x),d=dinfo(x);if(v!==""&&v!==0)ok++;if(x.base!==null)hb=true;if(d.c)nd++;
     if(hide&&(v===""||v===0))return;if(only&&!d.c)return;
     var nm='<td class="nm">'+esc(x.name)+'<small>'+esc(x.code)+' · '+esc(x.unit)+(!S0&&x.pack?' · pack '+esc(x.pack):"")+'</small></td>';
-    h+='<tr data-i="'+i+'">'+nm+(S0?'<td class="mut">'+f2(x.base)+'</td><td class="mut">'+f2(x.orig)+'</td>':'<td>'+(x.have===null?"–":x.have)+'</td><td>'+(x.inc===null?"–":x.inc)+'</td>')+
+    h+='<tr data-i="'+i+'">'+nm+(S0?'<td class="mut">'+f2(x.base)+'</td><td class="mut">'+f2(x.orig)+'</td>':'<td>'+(x.have===null?"–":x.have)+'</td><td>'+(x.inc===null?"–":x.inc)+'</td><td class="tot">'+((x.have===null&&x.inc===null)?"–":r2((x.have||0)+(x.inc||0)))+'</td>')+
       '<td'+(x.ov!==undefined?' class="ovr"':"")+'><input class="q" inputmode="decimal" autocomplete="off" value="'+esc(v)+'" aria-label="Qty '+esc(x.code)+'"></td>'+
       (S0?'<td class="dc '+d.c+'">'+d.t+'</td>':"")+'</tr>';
   });
-  tb.innerHTML=h||'<tr><td colspan="'+(S0?5:4)+'" class="mut">ไม่มีแถว</td></tr>';
+  tb.innerHTML=h||'<tr><td colspan="'+(S0?5:5)+'" class="mut">ไม่มีแถว</td></tr>';
   var f=m.rows[0],l=m.rows[m.rows.length-1];
   msg((m.up?"ไฟล์ "+(upNames[kind]||"ที่เลือก"):"รายการตัวอย่าง")+" "+m.rows.length+" แถว ตั้งแต่ "+(f?f.code:"-")+" ถึง "+(l?l.code:"-")+" · มียอด "+ok+" แถว"+(S0&&hb?" · ต่างจากระบบ "+nd+" แถว":"")+" · วันที่ "+dateEl.value);
 }
