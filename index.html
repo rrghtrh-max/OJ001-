@@ -265,7 +265,7 @@ table.plan td.n0{color:var(--mute)}table.plan td.sum{font-weight:700;background:
       </div></details>
     </div>
     <p class="xmsg" id="xmsg"></p>
-    <div class="scroll"><table class="xt"><thead><tr><th>สินค้า</th><th>ระบบ</th><th>เดิมในไฟล์</th><th>Qty</th><th>ต่าง</th></tr></thead><tbody id="xrows"></tbody></table></div>
+    <div class="scroll"><table class="xt"><thead><tr><th>สินค้า</th><th>ระบบ</th><th>เดิมในไฟล์</th><th>Qty</th><th>จะเข้า</th><th>รวมมี</th><th>ต่าง</th></tr></thead><tbody id="xrows"></tbody></table></div>
     <details class="xhelp"><summary>วิธีใช้</summary><p class="help">เลือกไฟล์ที่โหลดจากระบบ (แนะนำ) ตารางด้านล่างจะเรียงแถวเหมือนไฟล์เป๊ะ ทุกแถว แถวที่ไม่มียอดจะเป็นช่องว่าง แก้ตัวเลขในช่อง Qty เองได้ จากนั้นกด “คัดลอกช่อง Qty” แล้วไปวางที่ช่อง Qty แถวแรกในไฟล์ (ใต้หัวคอลัมน์) ตัวเลขจะตรงกับรหัสทุกแถว ถ้าไฟล์ใน Excel มีการกรองหรือเรียงใหม่ ให้ปิดก่อนวาง ไฟล์ของแห้งก็เลือกไฟล์ของแห้งที่โหลดจากระบบได้เหมือนกัน ถ้าไม่เลือกไฟล์ ให้เลือกชนิดสินค้า (ของสด/ของแห้ง) ด้านบนแทน ถ้าไฟล์มียอดเดิมจากระบบ (TheoryStock) ตารางจะเทียบกับยอดนับจริงของคุณและขึ้นส่วนต่างให้ ติ๊ก “แสดงเฉพาะแถวที่ต่าง” เพื่อดูเฉพาะรายการที่ไม่ตรง (ต่างตั้งแต่ 0.01 ขึ้นไป) ปุ่ม “ลบไฟล์ที่เลือก” ใช้รีเซ็ตตัวเลขกลับเป็นรายการตัวอย่าง</p></details>
     <textarea id="xtext" readonly hidden aria-label="ข้อความที่คัดลอก"></textarea>
   </div>
@@ -847,9 +847,9 @@ function renderX(kind){
     var nm='<td class="nm">'+esc(x.name)+'<small>'+esc(x.code)+' · '+esc(x.unit)+(!S0&&x.pack?' · pack '+esc(x.pack):"")+'</small></td>';
     h+='<tr data-i="'+i+'">'+nm+(S0?'<td class="mut">'+f2(x.base)+'</td><td class="mut">'+f2(x.orig)+'</td>':'<td>'+(x.have===null?"–":x.have)+'</td><td>'+(x.inc===null?"–":x.inc)+'</td><td class="tot">'+((x.have===null&&x.inc===null)?"–":r2((x.have||0)+(x.inc||0)))+'</td>')+
       '<td'+(x.ov!==undefined?' class="ovr"':"")+'><input class="q" inputmode="decimal" autocomplete="off" value="'+esc(v)+'" aria-label="Qty '+esc(x.code)+'"></td>'+
-      (S0?'<td class="dc '+d.c+'">'+d.t+'</td>':"")+'</tr>';
+      (S0?'<td>'+(x.inc===null?"–":x.inc)+'</td><td class="tot">'+((x.have===null&&x.inc===null)?"–":r2((x.have||0)+(x.inc||0)))+'</td><td class="dc '+d.c+'">'+d.t+'</td>':"")+'</tr>';
   });
-  tb.innerHTML=h||'<tr><td colspan="'+(S0?5:5)+'" class="mut">ไม่มีแถว</td></tr>';
+  tb.innerHTML=h||'<tr><td colspan="'+(S0?7:5)+'" class="mut">ไม่มีแถว</td></tr>';
   var f=m.rows[0],l=m.rows[m.rows.length-1];
   msg((m.up?"ไฟล์ "+(upNames[kind]||"ที่เลือก"):"รายการตัวอย่าง")+" "+m.rows.length+" แถว ตั้งแต่ "+(f?f.code:"-")+" ถึง "+(l?l.code:"-")+" · มียอด "+ok+" แถว"+(S0&&hb?" · ต่างจากระบบ "+nd+" แถว":"")+" · วันที่ "+dateEl.value);
 }
