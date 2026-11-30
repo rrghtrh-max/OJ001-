@@ -107,8 +107,11 @@ main{padding-bottom:104px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .acts button{padding:6px 12px;font-size:.82rem}
 .acts button.z{color:var(--bad);border-color:var(--badline);background:var(--badbg)}
-.acts .f.p{margin-left:auto;flex-direction:row;align-items:center;gap:6px}
-.acts .f.p input{width:84px;font-size:.95rem;font-weight:500;padding:6px}
+.acts .pp{margin-left:auto;display:flex;gap:8px;align-items:center}
+.acts .f.p,.acts .f.arr{flex-direction:row;align-items:center;gap:4px}
+.acts .f.p span,.acts .f.arr span{font-size:.72rem;white-space:nowrap}
+.acts .f.p input,.acts .f.arr input{width:58px;font-size:.85rem;font-weight:500;padding:4px;text-align:center}
+.acts .f.arr input{background:var(--bg);color:var(--mute)}
 .sm{font-size:.74rem;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 12px}
 .sm b{color:var(--ink)}
 .empty{text-align:center;color:var(--mute);padding:28px 0}
@@ -429,6 +432,8 @@ function fld(it,c,k,lab,mode,cls){return'<label class="f'+(cls?" "+cls:"")+'"><s
 function tareFld(it){var ok=ROLE==="rm"||ROLE==="admin";return'<label class="tare'+(ok?"":" ro")+'"><span>หักกระปุก (ก.)'+(ok?"":" 🔒")+'</span><input data-t="tare" inputmode="decimal" autocomplete="off" value="'+(it.tare>0?esc(it.tare):"")+'" placeholder="0"'+(ok?"":" readonly tabindex=\"-1\"")+' aria-label="หักกระปุก '+esc(it.name)+'"></label>'}
 var BK={};
 function isBooked(id,date){return Object.keys(BK||{}).some(function(k){var b=BK[k];return odOf(k)<=date&&date<b.arr&&b.q[id]>0})}
+function arrQty(id,date){var t=0;Object.keys(BK||{}).forEach(function(k){var b=BK[k];if(b.arr===date&&b.q[id]>0)t+=b.q[id]});return r2(t)}
+function arrFld(it){var a=arrQty(it.id,dateEl.value);return'<label class="f arr"><span>ยอดเข้า</span><input readonly tabindex="-1" value="'+(a>0?a:"")+'" placeholder="–" aria-label="ยอดเข้า '+esc(it.name)+'"></label>'}
 function pFld(it,c){var h=fld(it,c,"p","สั่งแล้ว",null,"p");if(!isBooked(it.id,dateEl.value))return h;
  return h.replace('<span>สั่งแล้ว</span>','<span>สั่งแล้ว 🔒</span>').replace('<input ','<input readonly tabindex="-1" title="ล็อกแล้ว แก้ที่แท็บใบสั่งของ" ')}
 function cardHtml(it){
@@ -438,7 +443,7 @@ function cardHtml(it){
   var html='<article class="it'+(r.filled&&!off?" done":"")+(off?" off":"")+'" data-id="'+esc(it.id)+'"><header><div class="meta"><span class="cd">'+esc(it.code)+'</span>'+tags+'</div><span class="dn"'+(r.filled&&!off?"":" hidden")+'>นับแล้ว</span>'+(off?'<span class="tg bad">ปิดใช้งาน</span>':"")+(adm?'<button type="button" class="g tog" data-act="tog">'+(off?"เปิดใช้งาน":"ปิดใช้งาน")+'</button>':"")+'</header>'+
    '<h3>'+esc(it.name)+'<span class="un"> · '+esc(it.unit)+(it.rnd?" · "+esc(it.rnd):"")+'</span></h3><div class="flds">'+
    fld(it,c,"s","สโตร์")+fld(it,c,"f","หน้าร้าน (เต็ม)")+(hw?fld(it,c,"g","เศษ (ก.)","text")+fld(it,c,"h","ชั่ง (ก.)"):fld(it,c,"g","เศษหน้าร้าน ("+(it.unit||"หน่วย")+")","text"))+
-   '</div>'+(hw?tareFld(it):"")+'<footer><div class="acts"><button type="button" class="g" data-act="yday"'+(pd?"":" disabled")+'>ใช้ยอดเมื่อวาน</button><button type="button" class="g z" data-act="zero">หมด (0)</button>'+pFld(it,c)+'</div><div class="sm" data-c="sm"></div></footer></article>';
+   '</div>'+(hw?tareFld(it):"")+'<footer><div class="acts"><button type="button" class="g" data-act="yday"'+(pd?"":" disabled")+'>ใช้ยอดเมื่อวาน</button><button type="button" class="g z" data-act="zero">หมด (0)</button>'+'<div class="pp">'+arrFld(it)+pFld(it,c)+'</div></div><div class="sm" data-c="sm"></div></footer></article>';
   if(off)html=html.replace(/<input /g,"<input disabled ").replace(/data-act="(yday|zero)"/g,'data-act="$1" disabled');
   return html
 }
