@@ -252,10 +252,10 @@ table.plan td.n0{color:var(--mute)}table.plan td.sum{font-weight:700;background:
       <button type="button" class="g" id="ogo">ดาวน์โหลดไฟล์</button>
       <button type="button" class="g" id="oclr">ล้างที่แก้เอง</button>
       <label style="margin:0 0 6px"><input type="checkbox" id="onz"> ซ่อนแถวที่ไม่มียอด</label>
-      <label style="margin:0 0 6px"><input type="checkbox" id="odf"> แสดงเฉพาะแถวที่ต่าง</label>
+      <label style="margin:0 0 6px"><input type="checkbox" id="olim" checked> เฉพาะสินค้าที่มีในไฟล์ stock_count (250 รายการ)</label>
     </div>
     <p class="help" id="omsg"></p>
-    <div class="scroll"><table class="ct"><thead><tr><th>รหัส</th><th>รายการ</th><th>หน่วย</th><th>Pack Key</th><th>มีอยู่ (นับ)</th><th>จะเข้า (สั่งแล้ว)</th><th>ระบบแนะนำ</th><th>Qty (สั่งจริง)</th><th>ต่าง</th></tr></thead><tbody id="qrows"></tbody></table></div>
+    <div class="scroll"><table class="ct"><thead><tr><th>รหัส</th><th>รายการ</th><th>หน่วย</th><th>Pack Key</th><th>มีอยู่ (นับ)</th><th>จะเข้า (สั่งแล้ว)</th><th>Qty (สั่งจริง)</th></tr></thead><tbody id="qrows"></tbody></table></div>
     <textarea id="otext2" readonly hidden aria-label="ข้อความที่คัดลอก"></textarea>
   </div>
 </section>
@@ -775,6 +775,8 @@ function cur(x){
   if(typeof v==="string"&&!v.trim())return"";
   var n=typeof v==="number"?v:P(v);return isNaN(n)?"":q4(n);
 }
+var ORDSET=new Set(["106-01-040-C", "106-06-001-F", "106-07-001-C", "106-07-002-C", "011-17-001-F", "011-02-001-C", "011-03-001-C", "011-04-001-C", "011-06-001-C", "011-08-001-C", "011-09-001-C", "011-11-001-C", "011-12-001-C", "011-12-002-C", "011-12-003-C", "011-13-001-C", "011-13-002-C", "011-14-001-C", "011-16-002-C", "011-18-001-C", "011-19-001-C", "011-25-001-C", "104-02-010-C", "104-02-009-C", "104-02-007-C", "104-02-003-C", "025-04-001-F", "025-04-002-F", "025-04-003-F", "025-04-009-F", "025-04-010-F", "025-04-011-F", "025-04-012-F", "025-04-013-F", "025-04-014-F", "025-04-015-F", "106-01-027-F", "106-01-034-F", "106-01-037-F", "107-03-003-F", "107-03-004-F", "107-03-002-F", "108-01-004-C", "108-08-007-C", "109-01-023-C", "109-02-001-C", "109-03-004-C", "108-02-005-C", "108-10-003-C", "103-01-005-C", "108-08-014-C", "106-07-001-F", "106-07-002-F", "013-02-010-C", "013-02-013-C", "106-05-002-C", "106-05-003-C", "111-01-044-C", "106-01-031-C", "024-08-010-D", "013-01-003-D", "013-01-015-D", "013-01-014-D", "022-13-037-D", "022-13-053-D", "026-12-003-D", "026-12-001-D", "022-13-050-D", "026-03-010-D", "026-03-011-D", "026-03-012-D", "026-03-014-D", "026-03-015-D", "026-03-017-D", "026-03-008-D", "026-03-016-D", "026-13-018-D", "026-03-019-D", "026-04-017-D", "026-04-018-D", "021-02-011-D", "021-02-012-D", "022-13-041-R", "022-13-047-D", "022-15-004-D", "022-21-001-D", "022-28-001-D", "023-01-003-D", "023-06-004-D", "024-08-013-D", "027-04-005-D", "106-01-038-D", "024-09-020-D", "106-01-026-D", "106-01-028-D", "111-01-002-C", "111-01-029-C", "111-01-030-C", "111-01-031-C", "111-01-032-C", "111-01-033-C", "111-01-039-C", "057-04-001-F", "013-02-011-C", "056-01-001-D", "056-02-001-D", "042-01-013-D", "042-01-012-D", "040-04-001-D", "040-04-002-D", "041-02-003-D", "042-04-008-D", "042-04-007-D", "042-04-009-D", "040-15-021-D", "040-18-004-D", "040-15-028-D", "040-19-002-D", "042-03-002-D", "044-04-310-D", "050-01-008-D", "040-16-003-D", "040-16-004-D", "040-15-023-D", "040-11-002-D", "040-17-005-D", "040-15-008-D", "040-17-012-D", "040-17-011-D", "040-13-006-D", "040-07-009-D", "040-07-005-D", "044-04-001-D", "040-01-001-D", "040-03-001-D", "040-05-001-D", "040-06-002-D", "050-01-005-D", "054-01-012-D", "054-01-011-D", "053-01-005-D", "057-03-004-D", "055-01-001-D", "055-02-001-D", "055-03-001-D", "055-03-003-D", "055-03-006-D", "055-03-007-D", "055-05-005-D", "042-04-011-D", "042-04-012-D", "042-04-013-D", "040-15-031-D", "040-18-006-D", "040-19-004-D", "042-13-001-D", "044-04-043-D", "044-04-044-D", "044-04-045-D", "044-04-046-D", "044-04-047-D", "044-04-048-D", "044-04-049-D", "044-04-311-D", "042-04-016-D", "042-04-003-D", "057-03-001-D", "026-04-019-D", "040-17-017-D", "044-04-362-D", "044-04-367-D", "042-04-018-D", "040-15-041-D", "041-02-006-D", "040-11-001-D", "043-01-017-D", "040-18-009-D", "042-01-023-D", "042-16-001-D", "040-17-015-D", "054-01-002-D", "040-19-007-D", "041-02-008-D", "041-02-009-D", "040-18-010-D", "040-18-011-D", "044-04-386-D", "044-04-387-D", "044-04-388-D", "043-02-007-D", "040-22-002-D", "011-27-002-C", "011-29-001-C", "011-17-005-F", "025-04-017-F", "025-04-022-F", "025-04-026-F", "025-04-029-F", "025-07-001-F", "026-09-015-F", "106-08-001-F", "013-02-009-C", "026-01-013-D", "026-09-012-D", "022-13-094-C", "105-05-004-C", "106-01-087-C", "106-01-073-C", "106-07-010-C", "106-07-011-C", "111-01-049-C", "013-01-008-D", "013-01-019-D", "021-02-022-D", "022-13-087-D", "022-14-012-D", "022-14-027-D", "022-29-003-D", "024-11-044-D", "026-03-026-D", "026-04-020-D", "026-06-001-D", "106-01-042-C", "106-01-081-C", "106-05-012-C", "106-06-002-F", "106-06-003-F", "106-07-019-C", "022-13-098-D", "027-01-083-C", "027-01-084-C", "106-03-011-D", "106-05-011-C", "106-09-005-F", "106-09-006-F", "112-01-137-C", "112-01-138-C", "112-04-005-D", "112-04-007-D", "112-04-010-D", "112-11-001-D", "026-12-004-D", "112-04-008-D", "106-11-001-C", "106-01-089-C", "024-11-054-D", "011-18-002-C", "106-05-008-C", "112-04-016-D", "106-05-010-C"]);
+function inSet(code){return ORDSET.has(String(code).trim())}
 function mk(kind){
   var S0=kind==="stock",up=S0?upAoa:upOrd,ch=S0?"Rm_Code":"RM Code",aoa,hi=-1;
   if(up){aoa=up.map(function(r){return r.slice()});
@@ -796,7 +798,8 @@ function mk(kind){
     if(it)auto=S0?qtyFor(code):ordQty(it,pk>0?pk:0);
     var cc2=it?calc(it):null;rows.push({have:(cc2&&cc2.filled)?r2(cc2.total):null,inc:(cc2&&cc2.pend)?r2(cc2.pend):null,r:i,code:code,name:dc>=0?aoa[i][dc]:"",unit:uc>=0?aoa[i][uc]:"",pack:pc>=0?aoa[i][pc]:"",auto:auto,orig:aoa[i][qc],ov:ov[code],base:(up&&bc>=0&&aoa[i][bc]!==""&&aoa[i][bc]!=null&&!isNaN(+aoa[i][bc]))?+aoa[i][bc]:null});
   }
-  return{aoa:aoa,qc:qc,rows:rows,up:!!up};
+  if(kind==="ord"&&$("#olim").checked)rows=rows.filter(function(x){return inSet(x.code)});
+  return{aoa:aoa,qc:qc,rows:rows,up:!!up,hi:hi};
 }
 function dinfo(x){var v=cur(x),b=x.base;if(v===""||b===null||b===undefined)return{t:"–",c:""};var d=q4(v-b);return{t:(d>0?"+":"")+d,c:Math.abs(d)>=0.01?"dif":""}}
 function f2(v){return v===""||v==null?"–":(typeof v==="number"?r2(v):esc(v))}
@@ -804,24 +807,24 @@ function renderX(kind){
   var S0=kind==="stock",m=xv[kind]=mk(kind),msg=S0?xm:om,tb=$(S0?"#xrows":"#qrows"),rm=$(S0?"#xrm":"#orm");
   if(m.err){tb.innerHTML="";msg(m.err);rm.disabled=!(S0?upAoa:upOrd);return}
   rm.disabled=!m.up;
-  var hide=$(S0?"#xnz":"#onz").checked,only=$(S0?"#xdf":"#odf").checked,h="",ok=0,nd=0,hb=false;
+  var hide=$(S0?"#xnz":"#onz").checked,only=S0&&$("#xdf").checked,h="",ok=0,nd=0,hb=false;
   m.rows.forEach(function(x,i){
     var v=cur(x),d=dinfo(x);if(v!==""&&v!==0)ok++;if(x.base!==null)hb=true;if(d.c)nd++;
     if(hide&&(v===""||v===0))return;if(only&&!d.c)return;
     h+='<tr data-i="'+i+'"><td>'+esc(x.code)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.unit)+'</td>'+(S0?"":'<td>'+esc(x.pack)+'</td><td>'+(x.have===null?"–":x.have)+'</td><td>'+(x.inc===null?"–":x.inc)+'</td>')+
-      '<td class="mut">'+f2(x.base)+'</td>'+(S0?'<td class="mut">'+f2(x.orig)+'</td>':"")+
+      (S0?'<td class="mut">'+f2(x.base)+'</td><td class="mut">'+f2(x.orig)+'</td>':"")+
       '<td'+(x.ov!==undefined?' class="ovr"':"")+'><input class="q" inputmode="decimal" autocomplete="off" value="'+esc(v)+'" aria-label="Qty '+esc(x.code)+'"></td>'+
-      '<td class="dc '+d.c+'">'+d.t+'</td></tr>';
+      (S0?'<td class="dc '+d.c+'">'+d.t+'</td>':"")+'</tr>';
   });
-  tb.innerHTML=h||'<tr><td colspan="9" class="mut">ไม่มีแถว</td></tr>';
+  tb.innerHTML=h||'<tr><td colspan="'+(S0?9:7)+'" class="mut">ไม่มีแถว</td></tr>';
   var f=m.rows[0],l=m.rows[m.rows.length-1];
-  msg((m.up?"ไฟล์ "+(upNames[kind]||"ที่เลือก"):"รายการตัวอย่าง")+" "+m.rows.length+" แถว ตั้งแต่ "+(f?f.code:"-")+" ถึง "+(l?l.code:"-")+" · มียอด "+ok+" แถว"+(hb?" · ต่างจากระบบ "+nd+" แถว":"")+" · วันที่ "+dateEl.value);
+  msg((m.up?"ไฟล์ "+(upNames[kind]||"ที่เลือก"):"รายการตัวอย่าง")+" "+m.rows.length+" แถว ตั้งแต่ "+(f?f.code:"-")+" ถึง "+(l?l.code:"-")+" · มียอด "+ok+" แถว"+(S0&&hb?" · ต่างจากระบบ "+nd+" แถว":"")+" · วันที่ "+dateEl.value);
 }
 function expInfo(){renderX("stock");renderX("ord")}
 function bindX(kind,tb){
   $(tb).addEventListener("input",function(e){
     var t=e.target;if(!t.classList.contains("q"))return;
-    var x=xv[kind].rows[+t.closest("tr").dataset.i];x.ov=t.value;ovGet(kind)[x.code]=t.value;ovSave();t.parentNode.className="ovr";var dc=t.closest("tr").querySelector(".dc"),di=dinfo(x);dc.textContent=di.t;dc.className="dc "+di.c;
+    var x=xv[kind].rows[+t.closest("tr").dataset.i];x.ov=t.value;ovGet(kind)[x.code]=t.value;ovSave();t.parentNode.className="ovr";var dc=t.closest("tr").querySelector(".dc"),di=dinfo(x);if(dc){dc.textContent=di.t;dc.className="dc "+di.c}
   });
   $(tb).addEventListener("keydown",function(e){
     if(e.key!=="Enter"||!e.target.classList.contains("q"))return;e.preventDefault();
@@ -856,6 +859,7 @@ async function saveX(kind){
   if(m.err){msg(m.err);return}
   if(!window.XLSX){msg("โหลดตัวสร้างไฟล์ Excel ไม่สำเร็จ ลองรีเฟรชหน้า");return}
   m.rows.forEach(function(x){var r=m.aoa[x.r];while(r.length<=m.qc)r.push("");r[m.qc]=cur(x)});
+  if(!S0&&$("#olim").checked){var keep={};m.rows.forEach(function(x){keep[x.r]=1});m.aoa=m.aoa.filter(function(_,i){return i<=m.hi||keep[i]})}
   var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(m.aoa),S0?"Stock Count":(upOrd?upOrdName:"Goods Request Items"));
   var out=XLSX.write(wb,{bookType:"xlsx",type:"array"}),d=new Date(),t=$("#otype").value;
   var name=S0?"stock_count_"+dateEl.value.replace(/-/g,"")+"_"+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+".xlsx":"goods-request-items-"+dateEl.value+(upOrd||!t?"":"-"+t)+".xlsx";
@@ -876,7 +880,7 @@ $("#xtype").addEventListener("change",function(){renderX("stock")});
 $("#xrm").addEventListener("click",function(){rmFile("stock")});
 $("#orm").addEventListener("click",function(){rmFile("ord")});
 $("#xdf").addEventListener("change",function(){renderX("stock")});
-$("#odf").addEventListener("change",function(){renderX("ord")});
+$("#olim").addEventListener("change",function(){renderX("ord")});
 $("#xnz").addEventListener("change",function(){renderX("stock")});
 $("#onz").addEventListener("change",function(){renderX("ord")});
 $("#xcq").addEventListener("click",function(){copyOut("stock","q")});
