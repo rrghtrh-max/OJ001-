@@ -128,6 +128,7 @@ tr.grp td{background:var(--okbg);font-weight:700;font-size:.8rem}
 .xmore summary::-webkit-details-marker{display:none}.xmore summary::after{content:" ▾"}
 .xmore>div{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .xmore button{padding:5px 10px;font-size:.8rem;text-align:left}.xmore label{font-size:.8rem}
+.xdel{padding:6px 10px;font-size:.8rem;color:var(--bad);border-color:var(--badline)}
 .xmsg{margin:6px 0;font-size:.78rem;color:var(--mute)}
 .xhelp summary{cursor:pointer;font-size:.78rem;color:var(--mute);margin-top:8px}
 table.xt{border-collapse:collapse;width:100%;font-size:.82rem}
@@ -249,6 +250,7 @@ table.plan td.n0{color:var(--mute)}table.plan td.sum{font-weight:700;background:
     <h2>1) ส่งยอดนับเข้าไฟล์ลงสต็อก <small>Stock Count</small></h2>
     <div class="xbar">
       <label class="xf"><span>ไฟล์ตั้งต้น (.xlsx)</span><input type="file" id="xf" accept=".xlsx"></label>
+      <button type="button" class="g xdel" id="xrm" hidden disabled>✕ ลบไฟล์</button>
       <label class="xs"><span>ชนิด</span><select id="xtype"><option value="fresh">ของสด</option><option value="dry">ของแห้ง</option><option value="">ทั้งหมด</option></select></label>
     </div>
     <div class="xact">
@@ -257,7 +259,6 @@ table.plan td.n0{color:var(--mute)}table.plan td.sum{font-weight:700;background:
       <details class="xmore"><summary>เพิ่มเติม</summary><div>
         <button type="button" class="g" id="xcp">คัดลอกรหัส + Qty</button>
         <button type="button" class="g" id="xclr">ล้างที่แก้เอง</button>
-        <button type="button" class="g" id="xrm" disabled>ลบไฟล์ที่เลือก</button>
         <label><input type="checkbox" id="xnz"> ซ่อนแถวที่ไม่มียอด</label>
         <label><input type="checkbox" id="xdf"> เฉพาะแถวที่ต่าง</label>
       </div></details>
@@ -271,6 +272,7 @@ table.plan td.n0{color:var(--mute)}table.plan td.sum{font-weight:700;background:
     <h2>2) ส่งยอดสั่งเข้าไฟล์สั่งของ <small>Goods Request</small></h2>
     <div class="xbar">
       <label class="xf"><span>ไฟล์สั่งของ (.xlsx)</span><input type="file" id="of" accept=".xlsx"></label>
+      <button type="button" class="g xdel" id="orm" hidden disabled>✕ ลบไฟล์</button>
       <label class="xs"><span>ชนิด</span><select id="otype"><option value="">ของสดและของแห้ง</option><option value="fresh">ของสด</option><option value="dry">ของแห้ง</option></select></label>
     </div>
     <div class="xact">
@@ -279,7 +281,6 @@ table.plan td.n0{color:var(--mute)}table.plan td.sum{font-weight:700;background:
       <details class="xmore"><summary>เพิ่มเติม</summary><div>
         <button type="button" class="g" id="ocp">คัดลอกรหัส + Qty</button>
         <button type="button" class="g" id="oclr">ล้างที่แก้เอง</button>
-        <button type="button" class="g" id="orm" disabled>ลบไฟล์ที่เลือก</button>
         <label><input type="checkbox" id="onz"> ซ่อนแถวที่ไม่มียอด</label>
         <label><input type="checkbox" id="olim" checked> เฉพาะสินค้าในไฟล์ stock_count (250 รายการ)</label>
       </div></details>
@@ -836,8 +837,8 @@ function dinfo(x){var v=cur(x),b=x.base;if(v===""||b===null||b===undefined)retur
 function f2(v){return v===""||v==null?"–":(typeof v==="number"?r2(v):esc(v))}
 function renderX(kind){
   var S0=kind==="stock",m=xv[kind]=mk(kind),msg=S0?xm:om,tb=$(S0?"#xrows":"#qrows"),rm=$(S0?"#xrm":"#orm");
-  if(m.err){tb.innerHTML="";msg(m.err);rm.disabled=!(S0?upAoa:upOrd);return}
-  rm.disabled=!m.up;
+  if(m.err){tb.innerHTML="";msg(m.err);rm.disabled=!(S0?upAoa:upOrd);rm.hidden=rm.disabled;return}
+  rm.disabled=!m.up;rm.hidden=!m.up;
   var hide=$(S0?"#xnz":"#onz").checked,only=S0&&$("#xdf").checked,h="",ok=0,nd=0,hb=false;
   m.rows.forEach(function(x,i){
     var v=cur(x),d=dinfo(x);if(v!==""&&v!==0)ok++;if(x.base!==null)hb=true;if(d.c)nd++;
