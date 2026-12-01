@@ -347,7 +347,7 @@ table.plan td.n0{color:var(--mute)}table.plan td.sum{font-weight:700;background:
       <button type="button" class="g" id="clrUse">ล้างยอดใช้ทั้งหมด</button>
       <button type="button" class="g" id="reset">คืนค่ารายการจากไฟล์เดิม</button>
     </div>
-    <p class="help">ยอดที่ควรสั่ง = (จำนวนวัน × ยอดใช้ต่อวัน) − (ยอดรวม + ที่สั่งแล้วยังไม่เข้า) แล้วปัดตามแพ็ค ยอดใช้ จ–พฤ ใช้กับวันจันทร์ถึงพฤหัส ยอดใช้ ศ–อา ใช้กับวันศุกร์ถึงอาทิตย์ (ถ้าไม่ใส่จะใช้ค่า จ–พฤ) รายการรายสัปดาห์ใช้ค่า จ–พฤ ช่องเดียว</p>
+    <p class="help">ยอดที่ควรสั่ง = (จำนวนวัน × ยอดใช้ต่อวัน) − (ยอดรวม + ที่สั่งแล้วยังไม่เข้า) แล้วปัดตามแพ็ค</p>
   </div>
   <div class="card" id="pcard" hidden>
     <h2>เปลี่ยนรหัสผ่าน (เฉพาะผู้ดูแล)</h2>
@@ -359,7 +359,7 @@ table.plan td.n0{color:var(--mute)}table.plan td.sum{font-weight:700;background:
     <p class="help" id="pcmsg"></p>
     <p class="help">เมื่อเปลี่ยนรหัสของระดับไหน คนที่ล็อกอินระดับนั้นอยู่จะถูกให้เข้าสู่ระบบใหม่ด้วยรหัสใหม่</p>
   </div>
-  <div class="card"><div class="scroll"><table class="set ct"><thead><tr><th>รหัส</th><th>สินค้า</th><th>หน่วย</th><th>แพ็คขั้นต่ำ</th><th>ใช้ จ–พฤ</th><th>ใช้ ศ–อา</th><th>น้ำหนัก/หน่วย (ก.)</th><th>น้ำหนักบรรจุภัณฑ์ (ก.)</th><th>ประเภท</th><th>รอบนับ</th><th>ใช้งาน</th></tr></thead><tbody id="srows"></tbody></table></div></div>
+  <div class="card"><div class="bar"><div class="seg" id="stseg" role="group" aria-label="ชนิดสินค้า"><button type="button" data-st="fresh" aria-pressed="true">ของสด</button><button type="button" data-st="dry" aria-pressed="false">ของแห้ง</button></div></div><p class="help" id="sthelp"></p><div class="scroll"><table class="set ct"><thead><tr><th>รหัส</th><th>สินค้า</th><th>หน่วย</th><th>แพ็คขั้นต่ำ</th><th>น้ำหนัก/หน่วย (ก.)</th><th>น้ำหนักบรรจุภัณฑ์ (ก.)</th><th>ประเภท</th><th>รอบนับ</th><th>ใช้งาน</th></tr></thead><tbody id="srows"></tbody></table></div></div>
 </section>
 </main>
 
@@ -757,14 +757,16 @@ dateEl.addEventListener("change",bkDef);bkDef();
 $("#ocopy").addEventListener("click",function(){copyList("p")});
 $("#ocopyt").addEventListener("click",function(){copyList("t")});
 
-var sq="";
+var sq="",sty="fresh";
 function renderSet(){
+  document.querySelectorAll("[data-st]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.st===sty)});
+  $("#sthelp").textContent=sty==="dry"?"ของแห้ง: ถ้ากรอก \"น้ำหนัก/หน่วย (ก.)\" ระบบจะนับเศษเป็นกรัมแล้วหารน้ำหนักเต็ม ถ้าเว้นว่าง (0) ยอดทุกช่องจะบวกกันตรง ๆ":"ของสด: กรอก \"น้ำหนัก/หน่วย\" และ \"น้ำหนักบรรจุภัณฑ์\" เพื่อให้ชั่งแล้วคิดเป็นกระปุก";
   $("#cover").value=S.cover;$("#round").value=S.round;$("#shop").value=S.shop||"";
   var q=sq.toLowerCase();
-  $("#srows").innerHTML=items.filter(function(it){return!q||(it.name+" "+it.code).toLowerCase().indexOf(q)>-1}).map(function(it){
+  $("#srows").innerHTML=items.filter(function(it){return(it.type==="dry"?"dry":"fresh")===sty&&(!q||(it.name+" "+it.code).toLowerCase().indexOf(q)>-1)}).map(function(it){
     function n(k){return'<td><input type="number" min="0" step="any" data-k="'+k+'" value="'+(it[k]||0)+'" aria-label="'+k+" "+esc(it.name)+'"></td>'}
     return'<tr data-id="'+it.id+'"><td><input data-k="code" value="'+esc(it.code)+'" aria-label="รหัส" style="min-width:100px"></td><td><input class="nm" data-k="name" value="'+esc(it.name)+'" aria-label="ชื่อ"></td><td><input data-k="unit" value="'+esc(it.unit)+'" aria-label="หน่วย"></td>'+
-    n("pack")+n("wd")+n("we")+n("w")+n("tare")+
+    n("pack")+n("w")+n("tare")+
     '<td><select data-k="type"><option value="fresh"'+(it.type!=="dry"?" selected":"")+'>ของสด</option><option value="dry"'+(it.type==="dry"?" selected":"")+'>ของแห้ง</option></select></td>'+'<td><select data-k="list"><option value="D"'+(it.list==="D"?" selected":"")+'>รายวัน</option><option value="W"'+(it.list==="W"?" selected":"")+'>รายสัปดาห์</option></select></td>'+
     '<td><input type="checkbox" data-k="active" aria-label="ใช้งาน"'+(it.active!==false?" checked":"")+' style="width:auto"></td></tr>'}).join("");
 }
@@ -776,8 +778,9 @@ $("#srows").addEventListener("change",function(e){
 $("#cover").addEventListener("change",function(e){S.cover=parseFloat(e.target.value)||2;sv(K_S,S)});
 $("#round").addEventListener("change",function(e){S.round=e.target.value;sv(K_S,S)});
 $("#shop").addEventListener("change",function(e){S.shop=e.target.value;sv(K_S,S)});
+document.querySelectorAll("[data-st]").forEach(function(b){b.addEventListener("click",function(){sty=b.dataset.st;renderSet()})});
 $("#sq").addEventListener("input",function(e){sq=e.target.value;renderSet()});
-$("#add").addEventListener("click",function(){items.unshift({id:"n"+Date.now(),code:"",name:"สินค้าใหม่",group:"อื่น ๆ",cat:"",unit:"ชิ้น",pack:1,wd:0,we:0,list:"D",type:st.type,w:0,tare:0,rnd:""});sv(K_I,items);sq="";$("#sq").value="";renderSet()});
+$("#add").addEventListener("click",function(){items.unshift({id:"n"+Date.now(),code:"",name:"สินค้าใหม่",group:"อื่น ๆ",cat:"",unit:"ชิ้น",pack:1,wd:0,we:0,list:"D",type:sty,w:0,tare:0,rnd:""});sv(K_I,items);sq="";$("#sq").value="";renderSet()});
 $("#clrUse").addEventListener("click",function(){
   if(!confirm("ล้างยอดใช้ (จ–พฤ และ ศ–อา) ของสินค้าทั้งหมดเป็น 0? ค่าอื่นไม่เปลี่ยน"))return;
   items.forEach(function(it){it.wd=0;it.we=0});sv(K_I,items);renderSet();
