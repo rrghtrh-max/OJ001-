@@ -359,7 +359,7 @@ table.plan td.n0{color:var(--mute)}table.plan td.sum{font-weight:700;background:
     <p class="help" id="pcmsg"></p>
     <p class="help">เมื่อเปลี่ยนรหัสของระดับไหน คนที่ล็อกอินระดับนั้นอยู่จะถูกให้เข้าสู่ระบบใหม่ด้วยรหัสใหม่</p>
   </div>
-  <div class="card"><div class="bar"><div class="seg" id="stseg" role="group" aria-label="ชนิดสินค้า"><button type="button" data-st="fresh" aria-pressed="true">ของสด</button><button type="button" data-st="dry" aria-pressed="false">ของแห้ง</button></div></div><p class="help" id="sthelp"></p><div class="scroll"><table class="set ct"><thead><tr><th>รหัส</th><th>สินค้า</th><th>หน่วย</th><th>แพ็คขั้นต่ำ</th><th>น้ำหนัก/หน่วย (ก.)</th><th>น้ำหนักบรรจุภัณฑ์ (ก.)</th><th>ประเภท</th><th>รอบนับ</th><th>ใช้งาน</th></tr></thead><tbody id="srows"></tbody></table></div></div>
+  <div class="card"><div class="bar"><div class="seg" id="stseg" role="group" aria-label="ชนิดสินค้า"><button type="button" data-st="fresh" aria-pressed="true">ของสด</button><button type="button" data-st="dry" aria-pressed="false">ของแห้ง</button></div></div><p class="help" id="sthelp"></p><div class="scroll"><table class="set ct"><thead><tr><th>รหัส</th><th>สินค้า</th><th>หน่วย</th><th>แพ็คขั้นต่ำ</th><th>น้ำหนัก/หน่วย (ก.)</th><th>น้ำหนักบรรจุภัณฑ์ (ก.)</th><th>ประเภท</th><th>รอบนับ</th><th>ใช้งาน</th><th></th></tr></thead><tbody id="srows"></tbody></table></div></div>
 </section>
 </main>
 
@@ -758,6 +758,7 @@ $("#ocopy").addEventListener("click",function(){copyList("p")});
 $("#ocopyt").addEventListener("click",function(){copyList("t")});
 
 var sq="",sty="fresh";
+function canDel(it){return ROLE==="admin"||(ROLE==="rm"&&String(it.id).charAt(0)==="n")}
 function renderSet(){
   document.querySelectorAll("[data-st]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.st===sty)});
   $("#sthelp").textContent=sty==="dry"?"ของแห้ง: ถ้ากรอก \"น้ำหนัก/หน่วย (ก.)\" ระบบจะนับเศษเป็นกรัมแล้วหารน้ำหนักเต็ม ถ้าเว้นว่าง (0) ยอดทุกช่องจะบวกกันตรง ๆ":"ของสด: กรอก \"น้ำหนัก/หน่วย\" และ \"น้ำหนักบรรจุภัณฑ์\" เพื่อให้ชั่งแล้วคิดเป็นกระปุก";
@@ -768,8 +769,14 @@ function renderSet(){
     return'<tr data-id="'+it.id+'"><td><input data-k="code" value="'+esc(it.code)+'" aria-label="รหัส" style="min-width:100px"></td><td><input class="nm" data-k="name" value="'+esc(it.name)+'" aria-label="ชื่อ"></td><td><input data-k="unit" value="'+esc(it.unit)+'" aria-label="หน่วย"></td>'+
     n("pack")+n("w")+n("tare")+
     '<td><select data-k="type"><option value="fresh"'+(it.type!=="dry"?" selected":"")+'>ของสด</option><option value="dry"'+(it.type==="dry"?" selected":"")+'>ของแห้ง</option></select></td>'+'<td><select data-k="list"><option value="D"'+(it.list==="D"?" selected":"")+'>รายวัน</option><option value="W"'+(it.list==="W"?" selected":"")+'>รายสัปดาห์</option></select></td>'+
-    '<td><input type="checkbox" data-k="active" aria-label="ใช้งาน"'+(it.active!==false?" checked":"")+' style="width:auto"></td></tr>'}).join("");
+    '<td><input type="checkbox" data-k="active" aria-label="ใช้งาน"'+(it.active!==false?" checked":"")+' style="width:auto"></td><td>'+(canDel(it)?'<button type="button" class="g sdel" data-del="1" aria-label="ลบ '+esc(it.name)+'">ลบ</button>':"")+'</td></tr>'}).join("");
 }
+$("#srows").addEventListener("click",function(e){
+  var b=e.target.closest("[data-del]");if(!b)return;var id=b.closest("tr").dataset.id,it=items.filter(function(i){return i.id===id})[0];
+  if(!it||!canDel(it))return;
+  if(!confirm("ลบสินค้า \""+(it.name||it.code)+"\" ออกจากรายการถาวร? (ถ้าแค่ไม่ใช้ ให้เอาติ๊ก ใช้งาน ออกแทน)"))return;
+  items=items.filter(function(i){return i.id!==id});sv(K_I,items);renderSet();
+});
 $("#srows").addEventListener("change",function(e){
   var t=e.target;if(!t.dataset.k)return;var id=t.closest("tr").dataset.id,it=items.filter(function(i){return i.id===id})[0],k=t.dataset.k;
   it[k]=k==="active"?t.checked:(["pack","wd","we","w","tare"].indexOf(k)>-1?(parseFloat(t.value)||0):t.value);
