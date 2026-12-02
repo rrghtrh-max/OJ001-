@@ -519,7 +519,7 @@ $("#rows").addEventListener("input",function(e){
   updRow(getIt(id));prog();
 });
 var NUMK=["s","f","g","h","p","pack","wd","we","w","tare"];
-function isNumIn(t){return t.tagName==="INPUT"&&!t.readOnly&&!t.disabled&&(t.type==="number"||t.classList.contains("q")||t.inputMode==="decimal"||t.inputMode==="numeric"||t.dataset.t==="tare"||NUMK.indexOf(t.dataset.k)>-1)&&t.type!=="checkbox"}
+function isNumIn(t){return t.tagName==="INPUT"&&!t.readOnly&&!t.disabled&&(t.type==="number"||t.classList.contains("q")||t.inputMode==="decimal"||t.inputMode==="numeric"||t.dataset.t==="tare"||NUMK.indexOf(t.dataset.k)>-1||t.id==="q"||t.id==="pq"||t.id==="sq")&&t.type!=="checkbox"}
 function selAll(e){var t=e.target;if(!isNumIn(t))return;
   var go=function(){if(document.activeElement!==t)return;try{if(t.type==="number"){t.select()}else{t.select();t.setSelectionRange(0,String(t.value).length)}}catch(x){}};
   setTimeout(go,0);setTimeout(go,80)}
