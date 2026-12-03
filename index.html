@@ -430,7 +430,12 @@ function P(v){if(v===undefined||v==="")return 0;var s=0;String(v).replace(/[^0-9
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function r2(x){return Math.round(x*100)/100}
 function r3(x){return Math.round(x*1000)/1000}
-function ent(date,id){return(counts[date]&&counts[date][id])||{}}
+function hasV(c){return["s","f","g","h"].some(function(k){return c[k]!==undefined&&c[k]!==""})}
+function ent(date,id){var e=(counts[date]&&counts[date][id])||{};if(hasV(e))return e;
+  var it=getIt(id);if(!it||it.active!==false)return e;
+  // disabled item: carry its last count forward so it stays in every day's totals (read-only)
+  var ks=Object.keys(counts).filter(function(k){return k<date&&counts[k][id]&&hasV(counts[k][id])}).sort();
+  if(!ks.length)return e;var c=counts[ks[ks.length-1]][id];return{s:c.s,f:c.f,g:c.g,h:c.h,p:e.p}}
 function isWk(){var g=new Date(dateEl.value+"T00:00:00").getDay();return g===5||g===6||g===0}
 function prevDate(date){var ks=Object.keys(counts).filter(function(k){return k<date&&Object.keys(counts[k]).some(function(i){var c=counts[k][i];return["s","f","g","h"].some(function(f){return c[f]!==undefined&&c[f]!==""})})}).sort();return ks.length?ks[ks.length-1]:null}
 function ordFor(it,avail,u){
