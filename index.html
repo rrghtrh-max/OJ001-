@@ -231,6 +231,7 @@ table.plan td.n0{color:var(--mute)}table.plan td.sum{font-weight:700;background:
     <p class="help">1) เลือกวันที่สั่งด้านบนให้ตรงกับวันที่สั่งจริง และใส่ “ของเข้าวันที่” 2) เลือกไฟล์สั่งของ (.xlsx ที่มีคอลัมน์ RM Code และ Qty) ระบบใส่ “ยอดสั่ง” และบันทึกเป็น “สั่งแล้ว” ให้ทันที ตามปกติสั่งหลังนับสต็อก ยอดนี้จึงขึ้นเป็น “รอเข้า” ที่การ์ดนับสต็อกตั้งแต่ วันถัดจากวันสั่ง จนถึงก่อนวันของเข้า และขึ้นเป็น “เข้าวันนี้” ในวันของเข้า วันที่สั่งเองไม่เปลี่ยน</p>
     <div class="bar">
       <div><label for="bf">ไฟล์สั่งของ (.xlsx)</label><input type="file" id="bf" accept=".xlsx"></div>
+      <div><label for="bod">วันที่สั่ง</label><input type="date" id="bod"></div>
       <div><label for="barr">ของเข้าวันที่</label><input type="date" id="barr"></div>
       <button type="button" id="bgo">บันทึกว่าสั่งแล้ว</button>
       <button type="button" class="g" id="bundo">ยกเลิกชุดนี้ (ตามวันของเข้า)</button>
@@ -729,14 +730,14 @@ $("#bf").addEventListener("change",function(e){
       var it=findItem(code);if(!it){miss++;continue}
       qmf[it.id]=r2((qmf[it.id]||0)+q4(q));n++
     }
-    var bk=bookQ(qmf);
+    var bk=bookQ(qmf,$("#bod").value);
     bm("นำเข้าแล้ว "+n+" รายการจาก "+tot+" แถวที่มียอด"+(miss?" · ไม่พบในรายการสินค้า "+miss+" แถว (ข้าม)":"")+(bk?" · บันทึกเป็น “สั่งแล้ว” อัตโนมัติ "+bk.n+" รายการ (ของเข้า "+bk.arr+") ถ้าไม่ถูกต้อง กด “ยกเลิกการบันทึกของวันนี้”":" · ยังไม่ได้บันทึกเป็น “สั่งแล้ว” ตรวจวันที่ของเข้า"));
   }catch(err){bm("อ่านไฟล์ไม่ได้ ตรวจว่าเป็น .xlsx")}finally{e.target.value=""}};
   fr.readAsArrayBuffer(f);
 });
-function bookQ(qm){
-  var od=dateEl.value,arr=$("#barr").value;
-  if(!arr||arr<=od){bm("ใส่วันที่ของเข้าให้เป็นวันหลังวันที่สั่ง ("+od+")");return null}
+function bookQ(qm,od){
+  od=od||dateEl.value;var arr=$("#barr").value;
+  if(!arr||arr<=od){bm("วันที่ของเข้าต้องเป็นวันหลังวันที่สั่ง ("+od+")");return null}
   var n=Object.keys(qm).length;
   if(!n){bm("ยังไม่มียอดสั่งของวันที่ "+od);return null}
   var k=od+"|"+arr,re=bkUndo(k);
@@ -753,11 +754,11 @@ $("#bgo").addEventListener("click",function(){
   var b=bookNow();if(b)bm((b.re?"บันทึกใหม่แทนครั้งก่อน · ":"")+"บันทึกแล้ว "+b.n+" รายการ สั่งวันที่ "+b.od+" ของเข้า "+b.arr+(addDays(b.od,1)<b.arr?" · ขึ้น “รอเข้า” วันที่ "+addDays(b.od,1)+" ถึง "+addDays(b.arr,-1):" · ขึ้น “เข้าวันนี้” ในวันของเข้า"))
 });
 $("#bundo").addEventListener("click",function(){
-  var od=dateEl.value,arr=$("#barr").value,k=od+"|"+arr;
+  var od=$("#bod").value||dateEl.value,arr=$("#barr").value,k=od+"|"+arr;
   if(!BK[k]){if(BK[od])k=od;else{bm("ยังไม่เคยบันทึกว่าสั่งแล้วสำหรับสั่งวันที่ "+od+" ของเข้า "+arr);return}}
   bkUndo(k);var o=OD[od];if(o){Object.keys(o).forEach(function(id){delete o[id]});}bkSetOD(od);renderOrder();renderCount();bm("ยกเลิกการบันทึกแล้ว (สั่งวันที่ "+od+" ของเข้า "+arr+")")
 });
-function bkDef(){$("#barr").value=addDays(dateEl.value,1)}
+function bkDef(){$("#bod").value=dateEl.value;$("#barr").value=addDays(dateEl.value,1)}
 dateEl.addEventListener("change",bkDef);bkDef();
 $("#ocopy").addEventListener("click",function(){copyList("p")});
 $("#ocopyt").addEventListener("click",function(){copyList("t")});
