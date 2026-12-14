@@ -87,7 +87,7 @@ main{padding-bottom:104px}
 .pbar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
 .cards{display:flex;flex-direction:column;gap:10px;margin-top:8px}
 .it{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
-.it.off{opacity:.6;background:var(--bg)}.it.off input,.it.off button.g:not(.tog){pointer-events:none}.tog{margin-left:auto;white-space:nowrap;padding:2px 8px;font-size:.72rem;border-radius:6px}
+.it.off{opacity:.6;background:var(--bg)}.it.off input,.it.off button.g:not(.tog){pointer-events:none}.tog{margin-left:auto;white-space:nowrap;padding:2px 8px;font-size:.72rem;border-radius:6px}.bh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--bd);font-size:.82rem}.bh .bn{flex:1;min-width:120px;word-break:break-all}
 .it.done{background:var(--okbg);border-color:var(--okline)}
 .it header{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
 .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
@@ -230,13 +230,14 @@ table.plan td.n0{color:var(--mute)}table.plan td.sum{font-weight:700;background:
     <h2>นำเข้าไฟล์สั่งของ และบันทึกว่าสั่งแล้ว</h2>
     <p class="help">1) เลือกวันที่สั่งด้านบนให้ตรงกับวันที่สั่งจริง และใส่ “ของเข้าวันที่” 2) เลือกไฟล์สั่งของ (.xlsx ที่มีคอลัมน์ RM Code และ Qty) ระบบใส่ “ยอดสั่ง” และบันทึกเป็น “สั่งแล้ว” ให้ทันที ตามปกติสั่งหลังนับสต็อก ยอดนี้จึงขึ้นเป็น “รอเข้า” ที่การ์ดนับสต็อกตั้งแต่ วันถัดจากวันสั่ง จนถึงก่อนวันของเข้า และขึ้นเป็น “เข้าวันนี้” ในวันของเข้า วันที่สั่งเองไม่เปลี่ยน</p>
     <div class="bar">
-      <div><label for="bf">ไฟล์สั่งของ (.xlsx)</label><input type="file" id="bf" accept=".xlsx"></div>
+      <div><label for="bf">ไฟล์สั่งของ (.xlsx)</label><input type="file" id="bf" accept=".xlsx" multiple></div>
       <div><label for="bod">วันที่สั่ง</label><input type="date" id="bod"></div>
       <div><label for="barr">ของเข้าวันที่</label><input type="date" id="barr"></div>
       <button type="button" id="bgo">บันทึกว่าสั่งแล้ว</button>
-      <button type="button" class="g" id="bundo">ยกเลิกชุดนี้ (ตามวันของเข้า)</button>
+      <button type="button" class="g" id="bundo">ยกเลิกทุกชุดของวันที่สั่ง–ของเข้าที่เลือก</button>
     </div>
-    <p class="help" id="bmsg"></p>
+    <p class="help" id="bmsg" style="white-space:pre-line"></p>
+    <h3 style="font-size:.9rem;margin:10px 0 2px">ประวัติการลงไฟล์สั่งของ</h3><div id="bhist" style="max-height:240px;overflow:auto"></div>
   </div>
   <div class="card">
     <h2>ใบสั่งของที่จะส่ง</h2>
@@ -701,7 +702,7 @@ $("#dgo").addEventListener("click",function(){
   fr.readAsDataURL(f)
 });
 BK=(S&&S.bk)||lg("stk2_book")||{};
-function bkSave(){S.bk=BK;sv(K_S,S)}
+function bkSave(){S.bk=BK;sv(K_S,S);renderBH()}
 function bm(t){$("#bmsg").textContent=t}
 function bkApply(od,arr,qm,sign,v2){
   for(var d=v2?addDays(od,1):od;d<arr;d=addDays(d,1)){
@@ -712,54 +713,73 @@ function bkApply(od,arr,qm,sign,v2){
 }
 function odOf(k){return k.split("|")[0]}
 function bkUndo(k){var b=BK[k];if(!b)return false;bkApply(odOf(k),b.arr,b.q,-1,b.v===2);delete BK[k];bkSave();return true}
-function bkSum(od,exceptArr){var m={};Object.keys(BK).forEach(function(k){var b=BK[k];if(odOf(k)!==od||b.arr===exceptArr)return;Object.keys(b.q).forEach(function(id){m[id]=r2((m[id]||0)+b.q[id])})});return m}
+function bkSum(od,exceptArr){var m={};Object.keys(BK).forEach(function(k){var b=BK[k];if(odOf(k)!==od||(b.arr===exceptArr&&!b.src))return;Object.keys(b.q).forEach(function(id){m[id]=r2((m[id]||0)+b.q[id])})});return m}
 function bkSetOD(od){var m=bkSum(od,null),o=OD[od]=OD[od]||{};Object.keys(m).forEach(function(id){o[id]=String(m[id])});odSave()}
-$("#bf").addEventListener("change",function(e){
-  var f=e.target.files[0];if(!f)return;
-  if(!window.XLSX){bm("โหลดตัวอ่านไฟล์ Excel ไม่สำเร็จ ลองรีเฟรชหน้า");return}
-  var fr=new FileReader();
-  fr.onload=function(){try{
-    var wb=XLSX.read(fr.result,{type:"array"}),a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:""}),hi=-1;
-    a.forEach(function(r,i){if(hi<0&&r.some(function(c){return String(c).trim()==="RM Code"})&&r.some(function(c){return String(c).trim()==="Qty"}))hi=i});
-    if(hi<0){bm("ไม่พบคอลัมน์ RM Code และ Qty ในไฟล์");return}
-    var h=a[hi].map(function(c){return String(c).trim()}),cc=h.indexOf("RM Code"),qc=h.indexOf("Qty");
-    var qmf={},n=0,miss=0,tot=0;
-    for(var i=hi+1;i<a.length;i++){
-      var code=String(a[i][cc]).trim();if(!code)continue;
-      var q=parseFloat(a[i][qc]);if(!(q>0))continue;tot++;
-      var it=findItem(code);if(!it){miss++;continue}
-      qmf[it.id]=r2((qmf[it.id]||0)+q4(q));n++
-    }
-    var bk=bookQ(qmf,$("#bod").value);
-    bm("นำเข้าแล้ว "+n+" รายการจาก "+tot+" แถวที่มียอด"+(miss?" · ไม่พบในรายการสินค้า "+miss+" แถว (ข้าม)":"")+(bk?" · บันทึกเป็น “สั่งแล้ว” อัตโนมัติ "+bk.n+" รายการ (ของเข้า "+bk.arr+") ถ้าไม่ถูกต้อง กด “ยกเลิกการบันทึกของวันนี้”":" · ยังไม่ได้บันทึกเป็น “สั่งแล้ว” ตรวจวันที่ของเข้า"));
-  }catch(err){bm("อ่านไฟล์ไม่ได้ ตรวจว่าเป็น .xlsx")}finally{e.target.value=""}};
-  fr.readAsArrayBuffer(f);
-});
-function bookQ(qm,od){
-  od=od||dateEl.value;var arr=$("#barr").value;
-  if(!arr||arr<=od){bm("วันที่ของเข้าต้องเป็นวันหลังวันที่สั่ง ("+od+")");return null}
-  var n=Object.keys(qm).length;
-  if(!n){bm("ยังไม่มียอดสั่งของวันที่ "+od);return null}
-  var k=od+"|"+arr,re=bkUndo(k);
-  BK[k]={arr:arr,q:qm,v:2};bkSave();bkApply(od,arr,qm,1,true);bkSetOD(od);
-  renderOrder();renderCount();
-  return{n:n,re:re,od:od,arr:arr}
+function parseOrd(buf){
+  var wb=XLSX.read(buf,{type:"array"}),a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:""}),hi=-1;
+  a.forEach(function(r,i){if(hi<0&&r.some(function(c){return String(c).trim()==="RM Code"})&&r.some(function(c){return String(c).trim()==="Qty"}))hi=i});
+  if(hi<0)return{err:"ไม่พบคอลัมน์ RM Code และ Qty"};
+  var h=a[hi].map(function(c){return String(c).trim()}),cc=h.indexOf("RM Code"),qc=h.indexOf("Qty"),qmf={},miss=0;
+  for(var i=hi+1;i<a.length;i++){
+    var code=String(a[i][cc]).trim();if(!code)continue;
+    var q=parseFloat(a[i][qc]);if(!(q>0))continue;
+    var it=findItem(code);if(!it){miss++;continue}
+    qmf[it.id]=r2((qmf[it.id]||0)+q4(q))
+  }
+  return{qmf:qmf,miss:miss}
 }
+function readF(f){return new Promise(function(res){var fr=new FileReader();
+  fr.onload=function(){try{res(parseOrd(fr.result))}catch(err){res({err:"อ่านไฟล์ไม่ได้ ตรวจว่าเป็น .xlsx"})}};
+  fr.onerror=function(){res({err:"อ่านไฟล์ไม่ได้"})};fr.readAsArrayBuffer(f)})}
+$("#bf").addEventListener("change",function(e){
+  var fs=[].slice.call(e.target.files);e.target.value="";if(!fs.length)return;
+  if(!window.XLSX){bm("โหลดตัวอ่านไฟล์ Excel ไม่สำเร็จ ลองรีเฟรชหน้า");return}
+  var msgs=[];
+  fs.reduce(function(pr,f){return pr.then(function(){return readF(f)}).then(function(r){
+    if(r.err){msgs.push(f.name+": "+r.err);return}
+    var b=bookQ(r.qmf,$("#bod").value,f.name);
+    msgs.push(f.name+": "+(b.err?b.err:"บันทึก “สั่งแล้ว” "+b.n+" รายการ (ของสด "+b.by.fresh+" · ของแห้ง "+b.by.dry+") ของเข้า "+b.arr+(b.re?" · แทนที่ไฟล์ชื่อเดิม":""))+(r.miss?" · ไม่พบในรายการสินค้า "+r.miss+" แถว (ข้าม)":""))
+  })},Promise.resolve()).then(function(){bm(msgs.join("\n")+"\nถ้าไม่ถูกต้อง กด “ยกเลิก” ที่ประวัติด้านล่าง")})
+});
+var TL={fresh:"ของสด",dry:"ของแห้ง"};
+function bookQ(qm,od,src){
+  od=od||dateEl.value;var arr=$("#barr").value;
+  if(!arr||arr<=od)return{err:"วันที่ของเข้าต้องเป็นวันหลังวันที่สั่ง ("+od+")"};
+  var g={fresh:{},dry:{}},n=0,by={fresh:0,dry:0};
+  Object.keys(qm).forEach(function(id){var t=(getIt(id)||{}).type==="dry"?"dry":"fresh";g[t][id]=qm[id];by[t]++;n++});
+  if(!n)return{err:"ยังไม่มียอดสั่งของวันที่ "+od};
+  // one batch per type and source (file name, or "list" for the order list): other files add up, the same file replaces itself
+  var tag=String(src||"list").replace(/\|/g,"_"),re=false;
+  if(!src&&bkUndo(od+"|"+arr))re=true;
+  ["fresh","dry"].forEach(function(t){var k=od+"|"+arr+"|"+t+":"+tag;if(bkUndo(k))re=true;
+    if(by[t]){BK[k]={arr:arr,q:g[t],v:2,t:t,src:src||"",at:new Date().toISOString()};bkApply(od,arr,g[t],1,true)}});
+  bkSave();bkSetOD(od);renderOrder();renderCount();
+  return{n:n,by:by,re:re,od:od,arr:arr}
+}
+function undoBatch(k){var b=BK[k];if(!b)return;var od=odOf(k),o=OD[od];bkUndo(k);
+  if(o){Object.keys(b.q).forEach(function(id){var v=r2(P(o[id])-b.q[id]);if(v>0)o[id]=String(v);else delete o[id]});odSave()}
+  renderOrder();renderCount()}
+function renderBH(){var el=$("#bhist");if(!el)return;
+  var ks=Object.keys(BK).sort(function(a,b){return odOf(b)<odOf(a)?-1:odOf(b)>odOf(a)?1:b<a?-1:1});
+  el.innerHTML=ks.length?ks.map(function(k){var b=BK[k],c=Object.keys(b.q).length;
+    return'<div class="bh"><span>สั่ง '+esc(odOf(k).slice(5))+' → เข้า '+esc(b.arr.slice(5))+'</span><span class="tg">'+(b.t?TL[b.t]:"ทั้งหมด")+'</span><span class="bn">'+esc(b.src||"จากรายการสั่งของ")+' · '+c+' รายการ</span><button type="button" class="g" data-k="'+esc(k)+'">ยกเลิก</button></div>'}).join(""):'<p class="help">ยังไม่มีประวัติ</p>'}
 function bookNow(){
   var od=dateEl.value,arr=$("#barr").value,other=bkSum(od,arr),qm={};
   items.forEach(function(it){if(!live(it))return;var v=odVal(it);if(v===null)return;v=r2(v-(other[it.id]||0));if(v>0)qm[it.id]=v});
   return bookQ(qm)
 }
 $("#bgo").addEventListener("click",function(){
-  var b=bookNow();if(b)bm((b.re?"บันทึกใหม่แทนครั้งก่อน · ":"")+"บันทึกแล้ว "+b.n+" รายการ สั่งวันที่ "+b.od+" ของเข้า "+b.arr+(addDays(b.od,1)<b.arr?" · ขึ้น “รอเข้า” วันที่ "+addDays(b.od,1)+" ถึง "+addDays(b.arr,-1):" · ขึ้น “เข้าวันนี้” ในวันของเข้า"))
+  var b=bookNow();if(!b)return;if(b.err){bm(b.err);return}
+  bm((b.re?"บันทึกใหม่แทนครั้งก่อน · ":"")+"บันทึกแล้ว "+b.n+" รายการ (ของสด "+b.by.fresh+" · ของแห้ง "+b.by.dry+") สั่งวันที่ "+b.od+" ของเข้า "+b.arr+(addDays(b.od,1)<b.arr?" · ขึ้น “รอเข้า” วันที่ "+addDays(b.od,1)+" ถึง "+addDays(b.arr,-1):" · ขึ้น “เข้าวันนี้” ในวันของเข้า"))
 });
 $("#bundo").addEventListener("click",function(){
-  var od=$("#bod").value||dateEl.value,arr=$("#barr").value,k=od+"|"+arr;
-  if(!BK[k]){if(BK[od])k=od;else{bm("ยังไม่เคยบันทึกว่าสั่งแล้วสำหรับสั่งวันที่ "+od+" ของเข้า "+arr);return}}
-  bkUndo(k);var o=OD[od];if(o){Object.keys(o).forEach(function(id){delete o[id]});}bkSetOD(od);renderOrder();renderCount();bm("ยกเลิกการบันทึกแล้ว (สั่งวันที่ "+od+" ของเข้า "+arr+")")
+  var od=$("#bod").value||dateEl.value,arr=$("#barr").value,ks=Object.keys(BK).filter(function(k){return odOf(k)===od&&BK[k].arr===arr});
+  if(!ks.length){bm("ยังไม่เคยบันทึกว่าสั่งแล้วสำหรับสั่งวันที่ "+od+" ของเข้า "+arr);return}
+  ks.forEach(undoBatch);bm("ยกเลิกแล้ว "+ks.length+" ชุด (สั่งวันที่ "+od+" ของเข้า "+arr+")")
 });
+$("#bhist").addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;undoBatch(b.dataset.k);bm("ยกเลิกชุดที่เลือกแล้ว")});
 function bkDef(){$("#bod").value=dateEl.value;$("#barr").value=addDays(dateEl.value,1)}
-dateEl.addEventListener("change",bkDef);bkDef();
+dateEl.addEventListener("change",bkDef);bkDef();renderBH();
 $("#ocopy").addEventListener("click",function(){copyList("p")});
 $("#ocopyt").addEventListener("click",function(){copyList("t")});
 
