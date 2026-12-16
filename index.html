@@ -1039,6 +1039,8 @@ function sbExplain(e){
   return(x?x+" · ":"")+"["+(c||"error")+"] "+m}
 $("#sync").addEventListener("click",function(){if(tabOK("set"))document.querySelector("[data-tab=set]").click()});
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&sb&&!tmr&&!busy&&document.activeElement.tagName!=="INPUT")cloudLoad()});
+// เครื่องที่เปิดค้างไว้ดึงค่าล่าสุด (น้ำหนัก ยอดนับ ฯลฯ) ทุก 60 วินาที ถ้าไม่ได้กำลังพิมพ์
+setInterval(function(){if(!document.hidden&&sb&&!tmr&&!busy&&document.activeElement.tagName!=="INPUT")cloudLoad()},60000);
 var lrole="staff";
 function showLogin(msg){$("#login").hidden=false;document.querySelector("main").hidden=true;$("#lmsg").textContent=msg||"";setTimeout(function(){$("#lcode").focus()},50)}
 function hideLogin(){$("#login").hidden=true;document.querySelector("main").hidden=false}
