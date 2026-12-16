@@ -1018,6 +1018,8 @@ async function cloudLoad(){
       for(k in b)if(!have[k])pend.c[k]=b[k];
       for(k in a)if(!hi[k]&&!/^m\d+$/.test(k))pend.i[k]=a[k]
     }
+    // พนักงานแก้รายการสินค้า/ตั้งค่าไม่ได้ ห้ามให้ค่าเก่าในเครื่องทับของจริงในระบบ (เดิมค้างตลอดเพราะส่งขึ้นไม่ได้)
+    if(ROLE==="staff"){pend.i={};pend.s={}}
     items=ci.map(rowIt);counts={};
     cc.forEach(function(r){var d=String(r.count_date).slice(0,10);counts[d]=counts[d]||{};var o={};["s","f","g","h","p"].forEach(function(k){if(r[k]!=null)o[k]=r[k]});counts[d][r.item_id]=o});
     S={cover:2,round:"near"};cs.data.forEach(function(r){S[r.key]=r.value});
