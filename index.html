@@ -97,7 +97,7 @@ main{padding-bottom:104px}
 .dn{flex:none;font-size:.72rem;font-weight:700;color:var(--ok);border:1px solid var(--okline);border-radius:6px;padding:1px 8px}
 .it h3{font-size:1rem;line-height:1.35;margin:6px 0 8px;font-weight:600}
 .it h3 .un{font-weight:400;color:var(--mute);font-size:.8rem}
-.flds{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.f.na input{background:var(--bg);opacity:.55;font-size:.7rem}.flds{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
 .f{display:flex;flex-direction:column;gap:3px;font-size:.74rem;color:var(--mute);margin:0}
 .tws{display:flex;flex-wrap:wrap;gap:0 14px}.tare{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:.72rem;color:var(--mute)}
 .tare input{width:64px;font-size:.8rem;font-weight:400;text-align:center;padding:3px 4px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:inherit}
@@ -484,7 +484,7 @@ function cardHtml(it){
   var off=it.active===false,adm=ROLE==="rm"||ROLE==="admin";
   var html='<article class="it'+(r.filled&&!off?" done":"")+(off?" off":"")+'" data-id="'+esc(it.id)+'"><header><div class="meta"><span class="cd">'+esc(it.code)+'</span>'+tags+'</div><span class="dn"'+(r.filled&&!off?"":" hidden")+'>นับแล้ว</span>'+(off?'<span class="tg bad">ปิดใช้งาน</span>':"")+(adm?'<button type="button" class="g tog" data-act="tog">'+(off?"เปิดใช้งาน":"ปิดใช้งาน")+'</button>':"")+'</header>'+
    '<h3>'+esc(it.name)+'<span class="un"> · '+esc(it.unit)+(it.rnd?" · "+esc(it.rnd):"")+'</span></h3><div class="flds">'+
-   fld(it,c,"s","สโตร์")+fld(it,c,"f","หน้าร้าน (เต็ม)")+(hw?fld(it,c,"g","เศษ (ก.)","text")+fld(it,c,"h","ชั่ง (ก.)"):fld(it,c,"g","เศษหน้าร้าน ("+(it.unit||"หน่วย")+")","text"))+
+   fld(it,c,"s","สโตร์")+fld(it,c,"f","หน้าร้าน (เต็ม)")+(hw?fld(it,c,"g","เศษ (ก.)","text")+fld(it,c,"h","ชั่ง (ก.)"):fld(it,c,"g","เศษหน้าร้าน ("+(it.unit||"หน่วย")+")","text")+(it.type==="dry"?'<label class="f na"><span>ชั่ง (ก.)</span><input data-k="h" readonly tabindex="-1" placeholder="ตั้งน้ำหนักก่อน" value="'+esc(c.h===undefined?"":c.h)+'" aria-label="ชั่ง (ก.) '+esc(it.name)+' (ต้องตั้งน้ำหนักสินค้าก่อน)"></label>':""))+
    '</div>'+tareFld(it)+'<footer><div class="acts"><button type="button" class="g" data-act="yday"'+(pd?"":" disabled")+'>ใช้ยอดเมื่อวาน</button><button type="button" class="g z" data-act="zero">หมด (0)</button>'+'<div class="pp">'+arrFld(it)+pFld(it,c)+'</div></div><div class="sm" data-c="sm"></div></footer></article>';
   if(off)html=html.replace(/<input /g,"<input disabled ").replace(/data-act="(yday|zero)"/g,'data-act="$1" disabled');
   return html
